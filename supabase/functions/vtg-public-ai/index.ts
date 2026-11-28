@@ -5,7 +5,7 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 type P = { name: string; key: string; base: string; model: string; anthropic?: boolean };
 const BASES: Record<string, [string, string]> = {
-  gemini: ['https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-2.5-flash'],
+  gemini: ['https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-flash-latest'],
   groq: ['https://api.groq.com/openai/v1', 'openai/gpt-oss-120b'],
   openrouter: ['https://openrouter.ai/api/v1', 'openrouter/free'],
   deepseek: ['https://api.deepseek.com', 'deepseek-chat'],
