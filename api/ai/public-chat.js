@@ -80,6 +80,9 @@ function providers(env, oidc) {
   ].concat([{ name: 'vercel-gateway', key: env.AI_GATEWAY_API_KEY || oidc || env.VERCEL_OIDC_TOKEN, base: 'https://ai-gateway.vercel.sh/v1', model: env.VTG_AI_GATEWAY_MODEL || 'anthropic/claude-haiku-5.5' }]).filter((p) => Boolean(p.key));
 }
 
+
+const { viaEdge } = require('./_edge.js');
+
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -97,6 +100,8 @@ async function handler(req, res) {
   if (isTaskRequest(message)) return res.status(200).json({ reply: TASK_REPLY, mode: 'public', scope: 'general', cta: { href: '/signup.html', label: 'Create free account' } });
   const list = providers(process.env, String(req.headers['x-vercel-oidc-token'] || ''));
   const offline = () => { const a = localAnswer(message); return a ? res.status(200).json({ reply: a.reply, mode: 'offline', scope: 'general' }) : res.status(200).json({ reply: 'I can answer questions about VTG (what it does, who it serves, how buying, selling, inspection, trade finance and tracking work) and I can point you to the right page. I could not find that in my VTG notes, and my general-knowledge service is temporarily unavailable. Try rephrasing, or use the Contact page for a person.', mode: 'offline', scope: 'general' }); };
+  const edgeReply = await viaEdge(message, cleanHistory(req.body?.history));
+  if (edgeReply) return res.status(200).json({ reply: edgeReply, mode: 'public', scope: 'general' });
   if (!list.length) return offline();
   const convo = [{ role: 'system', content: SYSTEM_PROMPT }, ...cleanHistory(req.body?.history), { role: 'user', content: message }];
   for (const p of list) {
