@@ -15,10 +15,9 @@ const BASES: Record<string, [string, string]> = {
 function providers(): P[] {
   const env = Deno.env.toObject(); const out: P[] = [];
   for (const kind of Object.keys(BASES)) {
-    const names = Object.keys(env).filter((n) => n.toUpperCase().includes(kind.toUpperCase()) && /(KEY|TOKEN)$/i.test(n) && env[n]);
-    // public-site keys first, never the dashboard ones
-    names.sort((a, b) => Number(/(PUBLIC|SITE|WEBSITE)/i.test(b)) - Number(/(PUBLIC|SITE|WEBSITE)/i.test(a)));
-    const pick = names.find((n) => !/DASHBOARD|WORKSPACE|ACCOUNT/i.test(n));
+    // Only secrets with PUBLIC in the name belong to the website assistant; the dashboard assistant keeps its own.
+    const names = Object.keys(env).filter((n) => /PUBLIC/i.test(n) && n.toUpperCase().includes(kind.toUpperCase()) && /(KEY|TOKEN)/i.test(n) && !/(MODEL|URL|BASE)/i.test(n) && env[n]);
+    const pick = names[0];
     if (!pick) continue;
     const model = env[kind.toUpperCase() + '_PUBLIC_MODEL'] || env[kind.toUpperCase() + '_MODEL'] || BASES[kind][1];
     out.push({ name: kind, key: env[pick], base: BASES[kind][0], model, anthropic: kind === 'anthropic' });
@@ -34,7 +33,7 @@ async function knowledge() {
 const hits = new Map<string, { s: number; c: number }>();
 function allowed(ip: string) { const n = Date.now(); const h = hits.get(ip); if (!h || n - h.s > 900_000) { hits.set(ip, { s: n, c: 1 }); return true; } return ++h.c <= 40; }
 function clean(h: unknown) { const o: { role: string; content: string }[] = []; if (!Array.isArray(h)) return o; for (const i of h.slice(-8)) { const r = i?.role === 'user' ? 'user' : i?.role === 'assistant' ? 'assistant' : ''; const c = typeof i?.content === 'string' ? i.content.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ' ').trim().slice(0, 1500) : ''; if (r && c) o.push({ role: r, content: c }); } return o; }
-async function ask(p: P, system: string, msgs: { role: string; content: string }[]) {
+async function askOnce(p: P, system: string, msgs: { role: string; content: string }[]) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), 20000);
   try {
     if (p.anthropic) {
@@ -48,6 +47,12 @@ async function ask(p: P, system: string, msgs: { role: string; content: string }
     if (!r.ok) { console.warn('public ai', p.name, r.status); return ''; }
     const j = await r.json(); return String(j?.choices?.[0]?.message?.content || '').trim();
   } catch (e) { console.warn('public ai unavailable', p.name, (e as Error)?.name); return ''; } finally { clearTimeout(t); }
+}
+// One quick retry smooths over brief provider overloads (HTTP 503/429).
+async function ask(p: P, system: string, msgs: { role: string; content: string }[]) {
+  const t0 = Date.now(); const first = await askOnce(p, system, msgs);
+  if (first || Date.now() - t0 > 8000) return first;
+  await new Promise((r) => setTimeout(r, 900)); return await askOnce(p, system, msgs);
 }
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
