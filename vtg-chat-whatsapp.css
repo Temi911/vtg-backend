@@ -310,3 +310,13 @@ html[data-theme="dark"] .vtg-wa-row[data-sender-role="supplier"]:not(.is-self) .
 /* Legacy account-chat fallback: align by authenticated sender identity, never by role. */
 .vtg-peer-log>.bubble[data-message-side="outgoing"],.chatLog>.bubble[data-message-side="outgoing"]{align-self:flex-end!important;margin-left:auto!important;margin-right:0!important}
 .vtg-peer-log>.bubble[data-message-side="incoming"],.chatLog>.bubble[data-message-side="incoming"]{align-self:flex-start!important;margin-left:0!important;margin-right:auto!important}
+
+/* Dashboard skins: the chat card, bubbles and the VTG AI bubble follow the chosen skin (10 skins, light + dark). */
+html[data-skin] .vtg-wa{--wa-blue:var(--t-btn,var(--accent,#1558D6));--wa-blue-ink:var(--t-onbtn,#fff);--wa-bg:var(--bg);--wa-panel:var(--panel,var(--surface));--wa-line:var(--line);--wa-ink:var(--ink);--wa-muted:var(--muted);--wa-in:var(--panel2,var(--surface));--wa-input:var(--panel2,var(--surface));--wa-time:color-mix(in srgb,var(--ink) 55%,transparent);--wa-dot:color-mix(in srgb,var(--ink) 5%,transparent);--tai:var(--ink)}
+html[data-skin] .vtg-wa-row[data-tone="ai"]{--tone-bg:color-mix(in srgb,var(--wa-yellow) 14%,var(--panel2,var(--surface)))}
+html[data-skin] .vtg-wa-row[data-tone="ai"] .vtg-wa-bubble{background:color-mix(in srgb,var(--wa-yellow) 12%,var(--panel2,var(--surface)));color:var(--ink);border-left-color:var(--wa-yellow)}
+html[data-skin] .vtg-wa-row[data-tone="ai"] .vtg-wa-name{color:var(--ink)}
+html[data-skin] .vtg-wa-row:not(.is-self) .vtg-wa-bubble{color:var(--ink)}
+html[data-skin] .vtg-wa-head{background:var(--t-btn,var(--accent));color:var(--t-onbtn,#fff)}
+html[data-skin] .vtg-wa input,html[data-skin] .vtg-wa textarea{background:var(--panel2,var(--surface));color:var(--ink);border-color:var(--line)}
+html[data-skin] .vtg-wa-title small{opacity:1}
