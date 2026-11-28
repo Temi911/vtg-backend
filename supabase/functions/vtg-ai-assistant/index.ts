@@ -9,6 +9,14 @@ const cors = {
   "Cache-Control": "no-store",
 };
 
+// One quick retry for brief provider overloads (503) and rate limits (429).
+async function fetchRetry(url: string, init: RequestInit): Promise<Response> {
+  const first = await fetch(url, init);
+  if (first.status !== 503 && first.status !== 429) return first;
+  await new Promise((resolve) => setTimeout(resolve, 900));
+  return await fetch(url, init);
+}
+
 const SYSTEM_PROMPT = [
   "You are VTG AI, the intelligent assistant built into VTG — The Private Trade House. IMPORTANT: VTG means the entire VTG platform/website, not VTG AI. VTG AI is only one feature of that platform. Never define the whole of VTG as an AI chatbot or describe VTG as if it were only VTG AI.",
   "When asked 'What is VTG?', 'What is VTG designed to solve?', 'Tell me about VTG', or similar broad questions, answer about the complete VTG platform first. Explain that VTG — The Private Trade House — is an intelligent international trade platform connecting African businesses with suppliers and trade partners in China, South Korea and the wider world. It is designed to make cross-border trade more organised, transparent and accessible by bringing sourcing, supplier discovery, RFQs and quotations, trade communication and negotiation, orders, logistics coordination, trade documentation, market intelligence and trade-finance workflows into one connected digital environment. Describe only capabilities that are actually available or clearly label planned, unavailable or integration-dependent features; never imply every workflow is already live.",
@@ -999,7 +1007,7 @@ Deno.serve(async (req: Request) => {
     protocol: "openai" | "anthropic";
     base: string;
   };
-  const providers: Provider[] = [
+  const baseProviders: Provider[] = [
     {
       name: "gemini",
       apiKey: Deno.env.get("GEMINI_API_KEY") || Deno.env.get("VTG_AI_API_KEY"),
@@ -1044,7 +1052,11 @@ Deno.serve(async (req: Request) => {
         protocol: "openai" as const,
       },
     ] : []),
-  ].filter((provider) => Boolean(provider.apiKey));
+  ].map((provider) => ({ ...provider, apiKey: provider.apiKey ? provider.apiKey.trim() : provider.apiKey })).filter((provider) => Boolean(provider.apiKey));
+  // Gemini sometimes returns 503 for one model while another is fine: try lighter models on the same key before moving on.
+  const providers: Provider[] = baseProviders.flatMap((provider) => provider.name === "gemini"
+    ? [provider, { ...provider, model: "gemini-2.5-flash-lite" }, { ...provider, model: "gemini-flash-latest" }]
+    : [provider]);
 
   if (providers.length === 0) {
     return response({ error: { code: "AI_NOT_CONFIGURED", message: "VTG AI has no server-side AI provider configured. Please contact VTG support." } }, 503);
@@ -1064,7 +1076,7 @@ Deno.serve(async (req: Request) => {
     try {
       let reply: unknown;
       if (provider.protocol === "anthropic") {
-        const upstream = await fetch(provider.base + "/v1/messages", {
+        const upstream = await fetchRetry(provider.base + "/v1/messages", {
           method: "POST", signal: controller.signal,
           headers: { "Content-Type": "application/json", "x-api-key": provider.apiKey!, "anthropic-version": "2023-06-01" },
           body: JSON.stringify({ model: provider.model, max_tokens: 1800, temperature: 0.3, system: enrichedSystemPrompt, messages: [...context, { role: "user", content: anthropicUser }] }),
@@ -1084,7 +1096,7 @@ Deno.serve(async (req: Request) => {
         toolCtx.actions.length = 0;
         let failed = false;
         for (let round = 0; round < 5; round++) {
-          const upstream = await fetch(provider.base + "/chat/completions", {
+          const upstream = await fetchRetry(provider.base + "/chat/completions", {
             method: "POST", signal: controller.signal, headers,
             body: JSON.stringify({ model: provider.model, temperature: 0.3, max_tokens: 1800, messages: convo, ...(useTools && round < 4 ? { tools, tool_choice: "auto" } : {}) }),
           });
@@ -1092,7 +1104,9 @@ Deno.serve(async (req: Request) => {
             if (useTools && round === 0) { useTools = false; continue; } // provider may not support tool calling: answer without tools
             lastFailure = "provider"; failed = true;
             // Never write provider response bodies or credentials to application logs.
-            console.warn("VTG AI provider returned an error; trying next provider", provider.name, upstream.status);
+            console.warn("VTG AI provider returned an error; trying next provider", provider.name, provider.model, upstream.status);
+            // Short, key-redacted error text from the provider (no user content) so outages can be diagnosed.
+            try { const errText = await upstream.text(); console.warn("VTG AI provider error detail", provider.name, errText.split(provider.apiKey || "\u0000").join("[key]").replace(/\s+/g, " ").slice(0, 180)); } catch (_) { /* ignore */ }
             break;
           }
           const payload = await upstream.json().catch(() => ({}));
