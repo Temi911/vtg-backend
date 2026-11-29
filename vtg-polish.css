@@ -96,3 +96,8 @@ body #vpsSearch.primary:disabled{filter:grayscale(.35) brightness(.85)}
 html[data-theme="dark"] body form button.primary,html[data-theme="dark"] body form button.primary *{color:#fff!important}
 body .leaflet-control-attribution{background:rgba(255,255,255,.88)!important;color:#233044!important}
 body .leaflet-control-attribution a{color:#0A58CA!important}
+/* 2026-11-29 sweep: white text on the light dark-mode blue was 2.8:1; use the brand blue behind white text */
+html[data-theme="dark"] .vs-btn-primary,html[data-theme="dark"] button.btn.primary,html[data-theme="dark"] .btn.primary{background:#1558D6!important;border-color:#1558D6!important;color:#fff!important}
+html[data-theme="dark"] .vs-btn-primary:hover,html[data-theme="dark"] button.btn.primary:hover,html[data-theme="dark"] .btn.primary:hover{background:#0F46AE!important;border-color:#0F46AE!important}
+html[data-theme="dark"] #main .sourcing-brief--response .point-number{color:#F0D49A!important;background:rgba(240,212,154,.16)!important}
+html[data-theme="dark"] .msg{color:#FFB4B4}
