@@ -61,3 +61,9 @@ test('message side is calculated from the viewing account identity and applied t
   assert.match(html,/vtg-messenger\.js\?v=20261126-messenger-1/);
  }
 });
+test('moderation also blocks standalone sexual words on whole words only',()=>{
+  const sql=read('supabase/migrations/20261129220000_vtg_moderation_add_standalone_sexual_words.sql');
+  for(const w of ['sex|sexy|sexting','nudity','erotic','intercourse','prostitut'])assert.ok(sql.includes(w),w);
+  assert.match(sql,/\(\^\|\[\^\[:alnum:\]_\]\)/);
+  assert.match(sql,/sex!/);
+});
