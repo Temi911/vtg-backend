@@ -104,9 +104,13 @@
   function announce(lang){
     try{document.dispatchEvent(new CustomEvent('vtg:languagechange',{detail:{lang:lang}}));}catch(_){}
   }
-  function engine(lang){
+  function engine(lang,fromUser,prev){
     var wasTranslated=/translated-(ltr|rtl)/.test(document.documentElement.className);
-    setDoc(lang);cookie(lang);ensureTranslator(lang);
+    setDoc(lang);cookie(lang);
+    // Changing language after the page was already translated: the widget re-translates its own output and
+    // leaves mixed text. The cookie now holds the new language, so a clean reload gives a fully correct page.
+    if(fromUser&&wasTranslated&&prev&&prev!==lang){setTimeout(function(){location.reload();},120);return;}
+    ensureTranslator(lang);
     // Switching back to English: Google's widget sometimes leaves translated text behind.
     // Cookie is already cleared, so a reload guarantees the original English page.
     if(lang==='en'&&wasTranslated){setTimeout(function(){if(/translated-(ltr|rtl)/.test(document.documentElement.className)||document.querySelector('font[style*="vertical-align"]'))location.reload();},900);}
@@ -134,10 +138,10 @@
 
   // Called when the user picks a language in a dashboard.
   function set(value){
-    var lang=norm(value);
+    var lang=norm(value);var prev=norm(load(KEY));
     store(KEY,lang);
     if(IS_DASH){store(ACC,lang);store('vtg-supplier-os-language',lang);}
-    engine(lang);announce(lang);
+    engine(lang,true,prev);announce(lang);
     if(IS_DASH)saveToAccount(lang);     // dashboard choices are saved to the account; website choices stay on this device
     return lang;
   }
