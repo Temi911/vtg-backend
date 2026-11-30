@@ -251,3 +251,86 @@ html body :is(.grid,.cards,.card-grid,.feature-grid,.stats-grid,.dashboard-grid,
     padding-right:16px!important;
   }
 }
+
+
+/* VTG GLOBAL COMPOSITION — 15% scale, justified copy, balanced full-width layout.
+   This deliberately does not apply paragraph justification to controls or navigation. */
+html{zoom:.85!important}
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{margin-inline:0}
+:where(main,#main,.vs-main,.vs-page,.vs-content,.page-main,.main-content,
+       .dashboard-main,.dashboard-content,.content-area){
+  box-sizing:border-box;width:100%!important;max-width:none!important;min-width:0;
+  margin-inline:0!important;
+}
+:where(main,#main,.vs-main,.vs-page,.vs-content,.page-main,.main-content,
+       .dashboard-main,.dashboard-content,.content-area){
+  padding-inline:clamp(16px,3vw,48px);
+}
+:where(main > section,#main > section,.vs-section,.page-section,.content-section,
+       .section,.hero,.hero-section,.page-hero,.content-hero){
+  box-sizing:border-box;width:100%;max-width:none;min-width:0;
+}
+:where(.vs-wrap,.lp-wrap,.wrap,.container,.page-container,.page-content,
+       .content-wrap,.content-inner,.inner,.section-inner,.hero-inner){
+  box-sizing:border-box;min-width:0;max-width:none;
+}
+:where(main > .vs-wrap,main > .lp-wrap,main > .wrap,main > .container,
+       main > .page-container,main > .page-content,#main > .vs-wrap,
+       #main > .lp-wrap,#main > .wrap,#main > .container,
+       #main > .page-container,#main > .page-content){
+  width:100%!important;margin-inline:0!important;
+  padding-inline:clamp(16px,3vw,48px)!important;
+}
+:where(p,li,dd,blockquote,figcaption,label,.lead,.lede,.intro,.description,
+       .prose,.article-body,.content-copy,.vs-lead,.vs-note,.vs-hint,
+       .subtext,.desc,.muted-copy,.page-intro,.pageIntro,.section-copy,
+       h1,h2,h3,h4,h5,h6){
+  text-align:justify!important;text-align-last:start!important;
+  text-justify:inter-word;hyphens:auto;
+}
+:where(nav,nav *,button,.btn,.vs-btn,[role="button"],input,select,textarea,
+       option,th,.eyebrow,.vs-eyebrow,.badge,.tag,[aria-label]){
+  text-align:initial;
+}
+:where(.page-head,.page-header,.section-head,.section-header,.content-header,
+       .dashboard-header,.panel-head,.sectionHead,.headline,.welcome,.hero-head){
+  display:flex;align-items:center;justify-content:space-between!important;
+  gap:clamp(12px,2vw,24px);flex-wrap:wrap;text-align:initial;
+}
+:where(.grid,.cards,.card-grid,.feature-grid,.stats-grid,.dashboard-grid,
+       .dashboardGrid,.layout-grid,.layout2,.portGrid,.field-grid,.fieldGrid,
+       .heroGrid,.steps,.areas,.vs-footer-in){
+  box-sizing:border-box;width:100%;min-width:0;
+}
+:where(.vs-banner,.vs-sidephoto,.heroImg,.ct-photo,.footerPagePhoto,
+       .page-photo,.hero-photo,.media-frame,.image-frame){
+  width:100%;max-width:none;min-width:0;overflow:hidden;
+}
+:where(.vs-banner figure,.vs-sidephoto,.heroImg,.ct-photo,.footerPagePhoto,
+       .page-photo,.hero-photo,.media-frame,.image-frame){
+  margin-inline:0;
+}
+:where(.vs-banner img,.vs-sidephoto img,.heroImg,.ct-photo img,
+       .footerPagePhoto img,.page-photo img,.hero-photo img,
+       .media-frame img,.image-frame img,.card-media img,.product-image img){
+  display:block;width:100%;max-width:100%;height:100%;object-fit:cover;
+}
+:where(.vs-banner figure){width:100%;max-width:none}
+:where(.vs-banner img){aspect-ratio:21/7}
+:where(.footerPagePhoto img,.page-photo img,.hero-photo img){aspect-ratio:16/7}
+:where(.card-media,.product-image){width:100%;overflow:hidden}
+:where(.section-head,.section-header,.page-head,.page-header,.content-header,
+       .dashboard-header,.panel-head) > :first-child{min-width:0}
+@media(max-width:720px){
+  :where(main,#main,.vs-main,.vs-page,.vs-content,.page-main,.main-content,
+         .dashboard-main,.dashboard-content,.content-area){
+    padding-inline:16px;
+  }
+  :where(main > .vs-wrap,main > .lp-wrap,main > .wrap,main > .container,
+         main > .page-container,main > .page-content,#main > .vs-wrap,
+         #main > .lp-wrap,#main > .wrap,#main > .container,
+         #main > .page-container,#main > .page-content){padding-inline:16px!important}
+  :where(.vs-banner img){aspect-ratio:16/10}
+  :where(.footerPagePhoto img,.page-photo img,.hero-photo img){aspect-ratio:4/3}
+}
