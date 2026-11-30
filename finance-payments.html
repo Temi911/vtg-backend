@@ -21,6 +21,8 @@
 <div class="heroPanel"><h3>The financial trade flow</h3><div class="flow"><div><b>01</b><span>Trade value & payment terms</span></div><div><b>02</b><span>Financing where applicable</span></div><div><b>03</b><span>Payment & verification</span></div><div><b>04</b><span>Shipment, documents & risk</span></div><div><b>05</b><span>Settlement & transaction close</span></div></div></div>
 </div></section><div class="footerPagePhoto financePhoto"><img src="https://images.pexels.com/photos/6694543/pexels-photo-6694543.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Financial analytics dashboard used to review business performance" loading="eager" fetchpriority="high"></div>
 
+<section class="section" id="vtg-finance-partners"><div class="sectionHead"><span class="eyebrow">VTG finance network</span><h2>Verified banking partners</h2><p>Explore financial institutions listed in the verified VTG network. A listing confirms VTG's verification status, not a guarantee of financing or transaction approval.</p></div><div id="vtgVerifiedBanks" class="vtg-bank-directory"><p>Loading verified banking partners…</p></div></section>
+<style>.vtg-bank-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.vtg-bank-card{display:flex;align-items:center;gap:13px;padding:16px;border:1px solid var(--line,#e2e8f0);border-radius:14px;background:var(--panel,#fff)}.vtg-bank-card img,.vtg-bank-mark{width:54px;height:54px;flex:0 0 54px;object-fit:contain;border-radius:12px;border:1px solid #e5e7eb;background:#fff}.vtg-bank-mark{display:grid;place-items:center;color:#702a30;font-weight:800}.vtg-bank-card strong{display:block}.vtg-bank-card small{display:block;color:var(--muted,#667085);margin-top:4px}.vtg-bank-status{font-size:10px;font-weight:800;color:#176b46;margin-top:6px;display:inline-block}</style>
 <section class="section" id="guide"><div class="sectionHead"><span class="eyebrow">Finance & Payments Guide</span><h2>Open one topic at a time.</h2><p>Each section expands for detail. Opening another section automatically closes the previous one, keeping the page focused instead of overwhelming you with information.</p></div>
 <div class="guide">
 
@@ -71,5 +73,18 @@ document.querySelectorAll('.item button').forEach(btn=>btn.addEventListener('cli
 }));
 </script>
 <script>window.addEventListener("load",function(){if(window.lucide)lucide.createIcons()});</script>
+<script src="/vtg-supabase-auth.js?v=20261130-profile-1"></script>
+<script>
+(async function(){
+ const host=document.getElementById('vtgVerifiedBanks');if(!host)return;
+ try{
+  const auth=await window.VTG_AUTH_READY,client=auth.client;
+  const {data,error}=await client.from('vtg_verified_bank_directory').select('user_id,bank_name,branch_name,swift_code,logo_url').order('bank_name').limit(60);
+  if(error)throw error;
+  const rows=data||[];
+  host.innerHTML=rows.length?rows.map(b=>'<article class="vtg-bank-card">'+(b.logo_url?'<img src="'+String(b.logo_url).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="'+String(b.bank_name||'Bank').replace(/&/g,'&amp;').replace(/"/g,'&quot;')+' logo" loading="lazy">':'<span class="vtg-bank-mark">'+String(b.bank_name||'B').trim().slice(0,1).toUpperCase()+'</span>')+'<div><strong>'+String(b.bank_name||'Verified bank').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</strong><small>'+String(b.branch_name||'VTG finance partner').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</small><span class="vtg-bank-status">Verified VTG partner</span></div></article>').join(''):'<p>No verified banking partners are currently listed.</p>';
+ }catch(error){host.innerHTML='<p>Verified banking partners are temporarily unavailable.</p>';console.warn('VTG bank directory:',error);}
+})();
+</script>
 </body>
 </html>
