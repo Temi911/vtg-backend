@@ -39,6 +39,8 @@
           id: row?.id || user?.id,
           email: row?.email || user?.email || '',
           fullName: row?.full_name || user?.user_metadata?.full_name || '',
+          avatarUrl: row?.avatar_url || null,
+          avatarAlt: row?.avatar_alt || null,
           phone: row?.phone || '',
           role: pendingBusinessVerification ? requestedRole : databaseRole,
           databaseRole,
@@ -65,7 +67,7 @@
 
       async function profile(session) {
         const { data, error } = await client.from('profiles')
-          .select('id,email,full_name,phone,role,account_environment,preferred_language,country,city,is_active')
+          .select('id,email,full_name,phone,role,account_environment,preferred_language,country,city,is_active,avatar_url,avatar_alt')
           .eq('id', session.user.id).maybeSingle();
         if (error) throw error;
         const result = normalize(data, session.user);

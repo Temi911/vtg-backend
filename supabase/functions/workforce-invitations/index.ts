@@ -107,7 +107,7 @@ Deno.serve(async (req: Request) => {
     if (memberships.error) return reply({ error: "Could not load staff accounts" }, 500);
     const ids = [...new Set((memberships.data ?? []).map((item) => item.user_id))];
     const profiles = ids.length
-      ? await admin.from("profiles").select("id,email,full_name,is_active,account_environment").in("id", ids)
+      ? await admin.from("profiles").select("id,email,full_name,avatar_url,avatar_alt,is_active,account_environment").in("id", ids)
       : { data: [], error: null };
     if (profiles.error) return reply({ error: "Could not load staff identity details" }, 500);
     const byId = new Map((profiles.data ?? []).map((item) => [item.id, item]));

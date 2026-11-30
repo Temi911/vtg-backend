@@ -93,13 +93,14 @@ function renderList(){
  const rows=S.convs.filter(c=>(convTitle(c)+' '+snippet(c.last)).toLowerCase().includes(q));
  if(!S.convs.length){empty(el.list,'No chats yet. Tap “New chat” to message a partner linked to your trade records.');return;}
  if(!rows.length){empty(el.list,'No matching chats.');return;}
- el.list.innerHTML=rows.map(c=>{const t=convTitle(c),u=Number(c.unread||0),live=S.live[c.id];
-  return '<button type="button" role="listitem" class="vtgm-item'+(String(c.id)===String(S.active)?' active':'')+'" data-open="'+esc(c.id)+'"><div class="vtgm-avatar">'+esc(C.initials(t))+'</div><div class="vtgm-item-body"><div class="vtgm-item-top"><strong>'+esc(t)+'</strong><time>'+(c.last?esc(C.time(c.last.created_at)):'')+'</time></div><div class="vtgm-item-bot"><span>'+(live?'📞 Call in progress':esc(snippet(c.last)))+'</span>'+(u?'<b class="vtgm-badge">'+(u>99?'99+':u)+'</b>':'')+'</div></div></button>';}).join('');
+ el.list.innerHTML=rows.map(c=>{const t=convTitle(c),u=Number(c.unread||0),live=S.live[c.id],peer=others(c)[0],photo=peer?.logo_url||peer?.avatar_url||'';
+  return '<button type="button" role="listitem" class="vtgm-item'+(String(c.id)===String(S.active)?' active':'')+'" data-open="'+esc(c.id)+'"><div class="vtgm-avatar">'+(photo?'<img src="'+esc(photo)+'" alt="" loading="lazy">':esc(C.initials(t)))+'</div><div class="vtgm-item-body"><div class="vtgm-item-top"><strong>'+esc(t)+'</strong><time>'+(c.last?esc(C.time(c.last.created_at)):'')+'</time></div><div class="vtgm-item-bot"><span>'+(live?'📞 Call in progress':esc(snippet(c.last)))+'</span>'+(u?'<b class="vtgm-badge">'+(u>99?'99+':u)+'</b>':'')+'</div></div></button>';}).join('');
 }
 function header(){
  const c=conv();if(!c)return;const t=convTitle(c),n=(c.members||[]).length;
- el.title.textContent=t;el.avatar.textContent=C.initials(t);
- const o=others(c);
+ el.title.textContent=t;
+ const o=others(c),photo=o.length===1?(o[0].logo_url||o[0].avatar_url||''):'';
+ el.avatar.innerHTML=photo?'<img src="'+esc(photo)+'" alt="" loading="lazy">':esc(C.initials(t));
  el.sub.textContent=n>2?n+' people · '+(c.members||[]).map(m=>same(m.user_id,S.me)?'You':m.name).join(', '):(o[0]?(roleNames[o[0].role]||'Trade partner'):'Trade partner');
  const canCall=n>=2&&n<=5&&!!window.VTGCalls;$('[data-voicecall]').disabled=$('[data-videocall]').disabled=!canCall;
  const live=S.live[c.id];el.callbar.hidden=!live;if(live)$('[data-calltext]').textContent='A '+live.kind+' call is in progress in this chat.';
@@ -157,16 +158,19 @@ function rowHtml(m,prev,c,tn){
  const dayHdr=!prev||C.day(prev.created_at)!==C.day(m.created_at)?'<div class="vtgm-day"><span>'+esc(C.day(m.created_at))+'</span></div>':'';
  const first=!prev||prev.sender_id!==m.sender_id||dayHdr;
  const tone=tn[String(m.sender_id)]??0;
+ const member=(c?.members||[]).find(x=>same(x.user_id,m.sender_id));
  let inner;
  if(m.deleted){inner='<div class="vtgm-del">'+ic.block+'<span>'+(self?'You deleted this message':'This message was deleted')+'</span></div>';}
  else{
-  inner=(isGroup&&!self&&first?'<div class="vtgm-name tone'+tone+'">'+esc(groupName(c,m))+'</div>':'')
+  inner=(!self&&first?'<div class="vtgm-name tone'+tone+'">'+esc(member?.name||groupName(c,m))+'</div>':'')
    +(m.forwarded?'<div class="vtgm-fwd">'+ic.fwd+' Forwarded</div>':'')+replyHtml(m)+attHtml(m)
    +(m.kind==='text'||m.body?'<div class="vtgm-text">'+C.markdown(m.body)+'</div>':'');
  }
  const foot='<span class="vtgm-meta">'+(m.starred?'<span class="vtgm-mstar">'+ic.star+'</span>':'')+(m.pinned?'<span class="vtgm-mpin">'+ic.pin+'</span>':'')+(m.edited_at&&!m.deleted?'<em>edited</em>':'')+'<time>'+esc(C.time(m.created_at))+'</time>'+statusIcon(m)+'</span>';
+ const senderPhoto=member?(member.logo_url||member.avatar_url||''):'';
+ const senderAvatar=!self&&first?'<span class="vtgm-message-avatar">'+(senderPhoto?'<img src="'+esc(senderPhoto)+'" alt="" loading="lazy">':esc(C.initials(member?.name||groupName(c,m))))+'</span>':'';
  return dayHdr+'<div class="vtgm-row '+side+(first?' first':'')+'" data-mid="'+esc(m.id)+'" data-side="'+(self?'outgoing':'incoming')+'" data-sender="'+esc(m.sender_id)+'" style="display:flex;justify-content:'+(self?'flex-end':'flex-start')+'">'
-  +'<div class="vtgm-bubble'+(m.kind==='voice'?' voice':'')+(m.deleted?' deleted':'')+(isGroup&&!self?' tone'+tone:'')+'" role="button" tabindex="0" aria-haspopup="menu" aria-label="Message options">'+inner+(m.deleted?'':'<button type="button" class="vtgm-chev" data-chev aria-label="Message options">'+ic.chev+'</button>')+foot+reactHtml(m)+'</div></div>';
+  +senderAvatar+'<div class="vtgm-bubble'+(m.kind==='voice'?' voice':'')+(m.deleted?' deleted':'')+(isGroup&&!self?' tone'+tone:'')+'" role="button" tabindex="0" aria-haspopup="menu" aria-label="Message options">'+inner+(m.deleted?'':'<button type="button" class="vtgm-chev" data-chev aria-label="Message options">'+ic.chev+'</button>')+foot+reactHtml(m)+'</div></div>';
 }
 function draw(keep){
  const c=conv(),tn=tones(c),atBottom=el.log.scrollHeight-el.log.scrollTop-el.log.clientHeight<140;
@@ -447,7 +451,7 @@ async function openPicker(){
  try{
   await boot();const rawp=await rpc('vtg_chat_contacts');const people=Array.isArray(rawp)?rawp:[];
   if(!people.length){el.picker.innerHTML='<div class="vtgm-empty">No linked partners yet. Partners appear here after a quote, order or finance request links your accounts.</div><button type="button" class="vtgm-btn ghost" data-picker-close>Close</button>';return;}
-  el.picker.innerHTML='<div class="vtgm-picker-head"><strong>Start a chat</strong><small>Pick 1 partner, or up to 4 for a group.</small></div><div class="vtgm-picker-list">'+people.map(p=>'<label class="vtgm-pick"><input type="checkbox" value="'+esc(p.user_id)+'"><span><b>'+esc(p.display_name)+'</b><small>'+esc(roleNames[p.role]||p.role)+'</small></span></label>').join('')+'</div><input class="vtgm-gtitle" data-gtitle maxlength="80" placeholder="Group name (optional)" hidden><div class="vtgm-picker-actions"><button type="button" class="vtgm-btn" data-picker-go>Start chat</button><button type="button" class="vtgm-btn ghost" data-picker-close>Cancel</button></div>';
+  el.picker.innerHTML='<div class="vtgm-picker-head"><strong>Start a chat</strong><small>Pick 1 partner, or up to 4 for a group.</small></div><div class="vtgm-picker-list">'+people.map(p=>'<label class="vtgm-pick"><input type="checkbox" value="'+esc(p.user_id)+'"><span class="vtgm-pick-avatar">'+((p.logo_url||p.avatar_url)?'<img src="'+esc(p.logo_url||p.avatar_url)+'" alt="" loading="lazy">':esc(C.initials(p.display_name)))+'</span><span><b>'+esc(p.display_name)+'</b><small>'+esc(roleNames[p.role]||p.role)+'</small></span></label>').join('')+'</div><input class="vtgm-gtitle" data-gtitle maxlength="80" placeholder="Group name (optional)" hidden><div class="vtgm-picker-actions"><button type="button" class="vtgm-btn" data-picker-go>Start chat</button><button type="button" class="vtgm-btn ghost" data-picker-close>Cancel</button></div>';
  }catch(e){el.picker.innerHTML='<div class="vtgm-empty">'+esc(err(e))+'</div><button type="button" class="vtgm-btn ghost" data-picker-close>Close</button>';}
 }
 async function startChat(){

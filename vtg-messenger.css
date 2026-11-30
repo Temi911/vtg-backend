@@ -139,3 +139,11 @@ html[data-skin] .vtgm-btn.ghost{background:transparent;color:var(--accent)!impor
 html[data-skin] .vtgm-badge{background:var(--m-yellow);color:#14213A}
 html[data-skin] .vtgm-avatar{background:var(--m-blue);color:var(--t-onbtn,#fff)}
 html[data-skin][data-theme="dark"] .vtgm{box-shadow:none}
+
+/* Account portraits and verified company marks in contact, conversation and message identity. */
+.vtgm-avatar{overflow:hidden}.vtgm-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.vtgm-pick-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--m-blue);color:#fff;font-size:11px;font-weight:800}
+.vtgm-pick-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.vtgm-message-avatar{width:27px;height:27px;flex:0 0 27px;align-self:flex-end;display:grid;place-items:center;overflow:hidden;margin:0 6px 3px 0;border-radius:50%;background:var(--m-blue);color:#fff;font-size:9px;font-weight:800}
+.vtgm-message-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.vtgm-head .vtgm-avatar{overflow:hidden}.vtgm-head .vtgm-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
