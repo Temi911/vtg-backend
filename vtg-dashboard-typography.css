@@ -45,6 +45,3 @@ html body .record-list,html body .table-wrap,html body .stats,html body .field-g
   html body .page-head{margin-bottom:17px;gap:12px}
   html body table{font-size:12px}
 }
-
-/* Site-wide 25% compact scale: applies the same 75% visual scale as VTG Shell. */
-html{zoom:.75!important}
