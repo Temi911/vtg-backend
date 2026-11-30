@@ -122,7 +122,7 @@
       const uploaded=await client.storage.from('vtg-profile-images').upload(path,file,{cacheControl:'3600',contentType:file.type,upsert:false});
       if(uploaded.error)throw uploaded.error;
       nextUrl=client.storage.from('vtg-profile-images').getPublicUrl(path).data.publicUrl;
-      const updated=await client.from('profiles').update({pending_avatar_url:nextUrl,avatar_review_status:'pending',avatar_review_note:null,updated_at:new Date().toISOString()}).eq('id',user.id);
+      const updated=await client.from('profiles').update({pending_avatar_url:nextUrl,updated_at:new Date().toISOString()}).eq('id',user.id);
       if(updated.error)throw updated.error;
       if(headerStatus)headerStatus.textContent='Photo awaiting admin approval';
      }
