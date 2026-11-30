@@ -36,7 +36,8 @@ test('verified business branding appears in public marketplace and finance direc
  assert.match(read('marketplace.html'),/supplier_logo_url/);
  assert.match(read('marketplace.html'),/supplier-logo/);
  assert.match(read('finance-payments.html'),/vtg_verified_bank_directory/);
- assert.match(read('finance-payments.html'),/vtgVerifiedBanks/);\n assert.match(read('vtg-shell.js'),/vtg-profile-identity\\.js/);
+ assert.match(read('finance-payments.html'),/vtgVerifiedBanks/);
+ assert.match(read('vtg-shell.js'),/vtg-profile-identity\.js/);
 });
 
 test('chat contacts and participant messages render profile photos and business logos',()=>{
