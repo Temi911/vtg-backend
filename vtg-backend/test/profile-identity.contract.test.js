@@ -63,7 +63,7 @@ test('buyer photos stay pending until a staff administrator approves them',()=>{
  assert.match(migration,/vtg_admin_review_profile_photo/);
  assert.match(migration,/private\.vtg_admin_gate\(\)/);
  assert.match(migration,/revoke update \(avatar_url, avatar_alt/);
- assert.match(identity,/avatar_review_status:'pending'/);
+ assert.match(identity,/update\(\{pending_avatar_url:nextUrl/);
  assert.match(html,/profilePhotoReviewRows/);
  assert.match(admin,/p_decision:decision/);
 });
