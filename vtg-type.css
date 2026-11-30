@@ -10,3 +10,6 @@ html body :is(h1,h2,h3,h4,.vs-display,.lp-kicker,.eyebrow,.brand strong,.vf-titl
 html body :is(h1,h2){letter-spacing:-.025em}
 html body :is(table,td,th,.stat strong,.metric strong,.price,.amount,[class*="price"],[class*="amount"],[class*="count"]){font-variant-numeric:tabular-nums lining-nums}
 html body :is(p,li,td){font-weight:400}
+
+/* Site-wide compact scale: reduce the complete interface by 25% consistently. */
+html body{zoom:.75!important}
