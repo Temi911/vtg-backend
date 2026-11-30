@@ -1,0 +1,18 @@
+/* Shared compact dashboard density across VTG workspaces. */
+@media (min-width: 761px){
+  body{zoom:.92}
+  .app{grid-template-columns:220px minmax(0,1fr)!important}
+  .layout{grid-template-columns:220px minmax(0,1fr)!important}
+}
+:where(.sidebar,.side){padding:15px 10px!important}
+:where(.navlabel,.navgroup-toggle,.groupBtn){font-size:10.5px!important;padding-top:9px!important;padding-bottom:6px!important}
+:where(.navbtn,.navlink,.nav-item,.side-link){font-size:11.5px!important;padding-top:8px!important;padding-bottom:8px!important;gap:8px!important}
+:where(.navgroup,.navGroup,.nav-section){margin-top:3px!important;margin-bottom:3px!important}
+:where(.topbar,.topBar){min-height:58px!important;padding-left:18px!important;padding-right:18px!important}
+:where(.content,.main-content,.workspace-content){padding-top:18px!important;padding-left:20px!important;padding-right:20px!important}
+:where(.pagehead h1,.pageHead h1){font-size:clamp(22px,2.5vw,31px)!important}
+:where(.panel,.metric,.stat,.card){border-radius:12px}
+@media(max-width:760px){
+ body{zoom:1}
+ :where(.content,.main-content,.workspace-content){padding-left:12px!important;padding-right:12px!important}
+}
