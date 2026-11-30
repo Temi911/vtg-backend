@@ -43,7 +43,7 @@ test('chat contacts and participant messages render profile photos and business 
  const sql=read('supabase/migrations/20261130120000_vtg_shared_profile_images_branding.sql');
  const js=read('vtg-messenger.js'),css=read('vtg-messenger.css');
  assert.match(sql,/returns table\(user_id uuid, display_name text, role text, avatar_url text, logo_url text\)/i);
- assert.match(sql,/'avatar_url',\\s*p\\.avatar_url/);
+ assert.match(sql,/'avatar_url',\s*p\.avatar_url/);
  assert.match(sql,/'logo_url'/);
  assert.match(js,/vtgm-pick-avatar/);
  assert.match(js,/vtgm-message-avatar/);
