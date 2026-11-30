@@ -74,6 +74,7 @@
       '<div class="vtg-inner-actions"><button type="button" id="vtgPageBack">Previous</button><a href="/frontend-v3.html">Home</a></div>' +
       '</header>';
     apply(root.getAttribute('data-theme') || 'light');
+    if (!document.querySelector('script[data-vtg-profile-identity]')) { var identityScript=document.createElement('script'); identityScript.src='/vtg-profile-identity.js?v=20261130-profile-1'; identityScript.setAttribute('data-vtg-profile-identity','1'); document.head.appendChild(identityScript); }
     var back = document.getElementById('vtgPageBack');
     if (back) back.addEventListener('click', function () {
       try {
