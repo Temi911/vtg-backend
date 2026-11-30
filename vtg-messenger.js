@@ -158,10 +158,10 @@ function rowHtml(m,prev,c,tn){
  const dayHdr=!prev||C.day(prev.created_at)!==C.day(m.created_at)?'<div class="vtgm-day"><span>'+esc(C.day(m.created_at))+'</span></div>':'';
  const first=!prev||prev.sender_id!==m.sender_id||dayHdr;
  const tone=tn[String(m.sender_id)]??0;
+ const member=(c?.members||[]).find(x=>same(x.user_id,m.sender_id));
  let inner;
  if(m.deleted){inner='<div class="vtgm-del">'+ic.block+'<span>'+(self?'You deleted this message':'This message was deleted')+'</span></div>';}
  else{
-  const member=(c?.members||[]).find(x=>same(x.user_id,m.sender_id));
   inner=(!self&&first?'<div class="vtgm-name tone'+tone+'">'+esc(member?.name||groupName(c,m))+'</div>':'')
    +(m.forwarded?'<div class="vtgm-fwd">'+ic.fwd+' Forwarded</div>':'')+replyHtml(m)+attHtml(m)
    +(m.kind==='text'||m.body?'<div class="vtgm-text">'+C.markdown(m.body)+'</div>':'');
