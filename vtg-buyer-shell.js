@@ -137,6 +137,7 @@ function init(){
   const user=current.user,name=user.fullName||user.email||'Buyer';
   if($('profileName'))$('profileName').textContent=name;
   if($('profileEmail'))$('profileEmail').textContent=user.email||'Buyer account';
+  if($('profileRole'))$('profileRole').textContent=(user.role||'buyer').toString().replace(/[-_]/g,' ');
   if($('avatar'))$('avatar').textContent=name.charAt(0).toUpperCase();
  }).catch(()=>location.replace('/signin.html?role=buyer&next=%2Fbuyer-dashboard.html'));
  const initial=location.hash.replace(/^#(page-)?/,'');if(initial&&$('page-'+initial))go(initial);
