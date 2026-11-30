@@ -24,9 +24,8 @@ body{zoom:.92}
 @media(max-width:1100px){body{zoom:.96}.app,.layout{grid-template-columns:205px minmax(0,1fr)!important}.sidebar{padding:10px 7px!important}}
 @media(max-width:760px){body{zoom:1}.app,.layout{grid-template-columns:minmax(0,1fr)!important}.sidebar{padding:14px 10px!important}.topbar{padding:10px 12px!important}.content,.main-content{padding:14px 12px 26px!important}}
 
-/* Shared 75% visual scale and full-height desktop navigation rail. */
+/* Full-height desktop navigation rail; preserve the dashboard's existing sizing. */
 @media(min-width:761px){
-  body{zoom:.69!important}
   .sidebar{
     position:sticky!important;
     top:0!important;
@@ -42,7 +41,6 @@ body{zoom:.92}
   }
 }
 @media(max-width:760px){
-  body{zoom:.75!important}
   .sidebar{
     position:relative!important;
     top:auto!important;
