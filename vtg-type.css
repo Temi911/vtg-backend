@@ -11,5 +11,18 @@ html body :is(h1,h2){letter-spacing:-.025em}
 html body :is(table,td,th,.stat strong,.metric strong,.price,.amount,[class*="price"],[class*="amount"],[class*="count"]){font-variant-numeric:tabular-nums lining-nums}
 html body :is(p,li,td){font-weight:400}
 
-/* Site-wide compact scale: reduce the complete interface by 25% consistently. */
-html body{zoom:.75!important}
+
+/* VTG site-wide layout alignment: use the available page width with even gutters. */
+html,body{max-width:100%;overflow-x:clip}
+main{width:100%;min-width:0}
+main:where(.vs-wrap,.wrap,.container,.content,.page-container,.page-content){max-width:none!important;width:100%!important;margin-inline:0!important}
+main > :where(.wrap,.container,.content,.page-container,.page-content,.vs-wrap,.lp-wrap){width:100%!important;max-width:none!important;margin-inline:0!important}
+:where(.wrap,.container,.page-container,.page-content,.lp-wrap,.vs-wrap){box-sizing:border-box}
+:where(main > .wrap,main > .container,main > .page-container,main > .page-content,main > .vs-wrap,main > .lp-wrap){padding-inline:clamp(16px,3vw,48px)!important}
+:where(.content,.main-content,.dashboard-content,.dashboard-main,.page-main,.content-area){width:100%!important;max-width:none!important;margin-inline:0!important;min-width:0}
+:where(.content,.main-content,.dashboard-content,.dashboard-main,.page-main,.content-area){padding-inline:clamp(14px,2.5vw,40px)}
+:where(.grid,.cards,.card-grid,.feature-grid,.stats-grid,.dashboard-grid,.layout-grid){min-width:0}
+:where(p,li,dd,blockquote,figcaption,.lead,.intro,.description,.prose,.article-body,.content-copy){text-align:justify;text-align-last:start;text-justify:inter-word}
+:where(nav,nav *,button,.btn,[role="button"],label,input,select,textarea,th,.eyebrow,.badge,.tag){text-align:initial}
+:where(.section-head,.section-header,.page-head,.page-header,.content-header,.dashboard-header){display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+@media(max-width:720px){:where(main > .wrap,main > .container,main > .page-container,main > .page-content,main > .vs-wrap,main > .lp-wrap){padding-inline:16px!important}}
