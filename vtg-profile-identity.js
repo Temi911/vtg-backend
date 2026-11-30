@@ -15,7 +15,9 @@
   .vtg-profile-identity input,.vtg-pi-file{display:none!important}
  .vtg-profile-editable{cursor:pointer}
  .vtg-pi-status{font-size:10px;color:var(--muted,#687687);margin-left:4px}
-  .vtg-profile-identity .vtg-pi-image{border:1px solid #0001}\n .vtg-pi-existing-change{border:0;background:transparent;color:var(--muted,#687687);font:700 9px/1.2 Inter,Arial,sans-serif;cursor:pointer;padding:4px 6px;border-radius:6px}\n .vtg-pi-existing-change:hover{background:var(--surface2,#f2f5f8)}
+  .vtg-profile-identity .vtg-pi-image{border:1px solid #0001}
+ .vtg-pi-existing-change{border:0;background:transparent;color:var(--muted,#687687);font:700 9px/1.2 Inter,Arial,sans-serif;cursor:pointer;padding:4px 6px;border-radius:6px}
+ .vtg-pi-existing-change:hover{background:var(--surface2,#f2f5f8)}
  @media(max-width:640px){.vtg-profile-identity{gap:5px;padding:3px}.vtg-profile-identity .vtg-pi-copy{max-width:90px}.vtg-profile-identity .vtg-pi-copy small{display:none}.vtg-profile-identity button{font-size:9px;padding:4px}}
  `;
  function addStyle(){if(document.getElementById('vtg-profile-identity-style'))return;const s=document.createElement('style');s.id='vtg-profile-identity-style';s.textContent=style;document.head.append(s);}
