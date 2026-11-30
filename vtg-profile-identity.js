@@ -16,6 +16,9 @@
  .vtg-profile-editable{cursor:pointer}
  .vtg-pi-status{font-size:10px;color:var(--muted,#687687);margin-left:4px}
   .vtg-profile-identity .vtg-pi-image{border:1px solid #0001}
+ .buyer-dashboard .profile .avatar{position:relative;cursor:pointer;overflow:hidden;isolation:isolate}
+ .buyer-dashboard .profile .avatar:after{content:'＋';position:absolute;right:0;bottom:0;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:#1558D6;color:#fff;border:2px solid var(--panel,#fff);font:800 11px/1 Arial,sans-serif;z-index:2}
+ .buyer-dashboard .profile .avatar[data-uploading='true']:after{content:'…';background:#687687}
  .vtg-pi-existing-change{border:0;background:transparent;color:var(--muted,#687687);font:700 9px/1.2 Inter,Arial,sans-serif;cursor:pointer;padding:4px 6px;border-radius:6px}
  .vtg-pi-existing-change:hover{background:var(--surface2,#f2f5f8)}
  @media(max-width:640px){.vtg-profile-identity{gap:5px;padding:3px}.vtg-profile-identity .vtg-pi-copy{max-width:90px}.vtg-profile-identity .vtg-pi-copy small{display:none}.vtg-profile-identity button{font-size:9px;padding:4px}}
@@ -60,9 +63,14 @@
    let visibleChange=change;
    if(target&&(!oldAvatar||!nameSlot)){const old=target.querySelector('.vtg-profile-identity');if(old)old.remove();target.append(chip);if(oldAvatar&&!nameSlot)oldAvatar.hidden=true;}
    else if(oldAvatar){
-    visibleChange=document.createElement('button');visibleChange.type='button';visibleChange.className='vtg-pi-existing-change';visibleChange.textContent=isBusiness?'Change logo':'Change photo';visibleChange.title=visibleChange.textContent;
-    const signout=oldAvatar.parentElement?.querySelector('#signout');if(signout)signout.insertAdjacentElement('beforebegin',visibleChange);else oldAvatar.parentElement?.append(visibleChange);document.body.append(fileInput);
-    visibleChange.addEventListener('click',edit);oldAvatar.addEventListener('click',edit);
+    // The existing circular sidebar avatar is the upload control. Do not add a
+    // second Change photo/logo button elsewhere in the profile row.
+    visibleChange=change;document.body.append(fileInput);
+    oldAvatar.setAttribute('role','button');oldAvatar.setAttribute('tabindex','0');
+    oldAvatar.setAttribute('aria-label',isBusiness?'Upload organisation logo':'Upload profile photo');
+    oldAvatar.title=isBusiness?'Change organisation logo':'Change profile photo';
+    oldAvatar.addEventListener('click',edit);
+    oldAvatar.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();edit();}});
    }
    if(oldAvatar){
     oldAvatar.innerHTML=imageUrl?'<img src="'+esc(imageUrl)+'" alt="'+esc(imageAlt)+'">':esc(initials(displayName));
@@ -77,7 +85,7 @@
    fileInput.addEventListener('change',async()=>{
     const file=fileInput.files?.[0];if(!file)return;
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){alert('Choose a JPG, PNG or WebP image no larger than 5 MB.');fileInput.value='';return;}
-    visibleChange.disabled=true;visibleChange.textContent='Uploading…';
+    visibleChange.disabled=true;visibleChange.textContent='Uploading…';if(oldAvatar){oldAvatar.dataset.uploading='true';oldAvatar.title='Uploading image…';}
     try{
      let nextUrl='';
      if(isBusiness){
@@ -102,9 +110,9 @@
      if(oldAvatar){oldAvatar.innerHTML='<img src="'+esc(nextUrl)+'" alt="'+esc(imageAlt)+'">';const im=oldAvatar.querySelector('img');im.style.width='100%';im.style.height='100%';im.style.objectFit='cover';im.style.borderRadius='inherit';}
      user.avatarUrl=isBusiness?user.avatarUrl:nextUrl;user.logoUrl=isBusiness?nextUrl:null;
      try{const saved=JSON.parse(localStorage.getItem('vtg-auth')||'{}');if(saved.user){saved.user.avatarUrl=user.avatarUrl;saved.user.logoUrl=user.logoUrl;localStorage.setItem('vtg-auth',JSON.stringify(saved));}}catch(_){}
-     visibleChange.textContent=isBusiness?'Change logo':'Change photo';
+     visibleChange.textContent=isBusiness?'Change logo':'Change photo';if(oldAvatar){delete oldAvatar.dataset.uploading;oldAvatar.title=isBusiness?'Change organisation logo':'Change profile photo';}
      const note=document.createElement('span');note.className='vtg-pi-status';note.textContent='Saved';chip.append(note);setTimeout(()=>note.remove(),3500);
-    }catch(error){alert(error?.message||'The image could not be uploaded. Please try again.');visibleChange.textContent=isBusiness?'Change logo':'Change photo';}
+    }catch(error){alert(error?.message||'The image could not be uploaded. Please try again.');visibleChange.textContent=isBusiness?'Change logo':'Change photo';if(oldAvatar){delete oldAvatar.dataset.uploading;oldAvatar.title=isBusiness?'Change organisation logo':'Change profile photo';}}
     finally{visibleChange.disabled=false;fileInput.value='';}
    });
   }catch(error){console.warn('VTG profile identity unavailable:',error);}
