@@ -2,22 +2,21 @@
 (function(){
  'use strict';
  if(window.__vtgSidebarMemberCard)return;window.__vtgSidebarMemberCard=true;
- const css=`/* Keep the member identity and all sidebar navigation legible above dashboard theme styles. */
- @media(min-width:791px){html body .sidebar,html body aside.side,html body .side{position:sticky!important;top:0!important;align-self:start!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;max-height:100vh!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important}}
-
- html body .sidebar,html body aside.side,html body .side{background:#fff!important;color:#000!important;border-right:1px solid #d9dce1!important}
- html[data-skin][data-theme] body .sidebar :is(*,.groupBtn[aria-expanded="true"],.items a.active,.nav-btn.active,.navbtn.active){color:#000!important;font-weight:700!important}
- html body .sidebar :is(.brand strong,.profile strong,.sidebarBottom strong,.sidebar-bottom strong,.vtg-smc-name){color:#000!important;font-size:14px!important;font-weight:800!important}
- html body .sidebar :is(.brand small,.workspace-tag,.label,.navLabel,.navlabel,.nav-label,.sidebar-bottom p,.sidebar-bottom a,.profile small,.sidebarBottom p){color:#000!important;font-size:12.5px!important;font-weight:750!important}
- html body .sidebar :is(.groupBtn,.navgroup-toggle,.nav button,.nav a,.nav-btn,.navbtn){color:#000!important;font-size:14px!important;font-weight:800!important;line-height:1.4!important;padding:10px 11px!important}
- html body .sidebar :is(.items a,.navgroup a,.navitem,.nav-link){color:#000!important;font-size:13.5px!important;font-weight:750!important;line-height:1.4!important;padding:9px 9px!important}
- html body .sidebar svg{color:#000!important;stroke:#000!important;stroke-width:2.25!important}
- .vtg-sidebar-member-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;padding:14px 8px 13px;margin:0 0 9px;border-bottom:1px solid #d9dce1;color:#000;min-width:0}
- .vtg-sidebar-member-card .vtg-smc-photo,.vtg-sidebar-member-card .vtg-smc-fallback{width:100px;height:100px;flex:0 0 100px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#f1f3f5;color:#000;font-size:26px;font-weight:850;border:3px solid #d9dce1;box-shadow:0 4px 16px #0002}
- .vtg-sidebar-member-card .vtg-smc-user-id{font-size:13px;font-weight:850;letter-spacing:.02em;color:#000;line-height:1.35;overflow-wrap:anywhere;max-width:100%}
- .vtg-sidebar-member-card .vtg-smc-name{font-size:14px;font-weight:850;color:#000;line-height:1.4;overflow-wrap:anywhere;max-width:100%}
- .vtg-sidebar-member-card .vtg-smc-meta{font-size:12.5px;font-weight:750;color:#000;line-height:1.45;overflow-wrap:anywhere;max-width:100%}
- .vtg-sidebar-member-card .vtg-smc-status{font-size:12.5px;font-weight:750;color:#000;line-height:1.45}
+ const css=`/* Keep profile and navigation styling aligned with the shared VTG dashboard stylesheet. */
+ @media(min-width:791px){html body .sidebar,html body aside.side,html body .side{position:sticky!important;top:0!important;align-self:start!important;height:133.333vh!important;height:133.333dvh!important;min-height:133.333vh!important;max-height:133.333vh!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important}}
+ html body .sidebar,html body aside.side,html body .side{background:#fff!important;color:#202124!important;border-right:1px solid #d9dce1!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+ html body .sidebar :is(.brand strong,.profile strong,.sidebarBottom strong,.sidebar-bottom strong,.vtg-smc-name){color:#17191b!important;font-size:16px!important;font-weight:750!important}
+ html body .sidebar :is(.brand small,.workspace-tag,.label,.navLabel,.navlabel,.nav-label,.sidebar-bottom p,.sidebar-bottom a,.profile small,.sidebarBottom p){color:#202124!important;font-size:14px!important;font-weight:650!important}
+ html body .sidebar :is(.groupBtn,.navgroup-toggle,.nav button,.nav a,.nav-btn,.navbtn){color:#202124!important;font-size:16px!important;font-weight:700!important;line-height:1.4!important;padding:10px 11px!important}
+ html body .sidebar :is(.items a,.navgroup a,.navitem,.nav-link){color:#202124!important;font-size:15px!important;font-weight:600!important;line-height:1.4!important;padding:9px 9px!important}
+ html body .sidebar :is(.groupBtn[aria-expanded="true"],.items a.active,.nav-btn.active,.navbtn.active,.navgroup a.active,.nav-link.active){color:#fff!important;background:#1558d6!important;border-radius:6px!important;font-weight:750!important}
+ html body .sidebar svg{color:currentColor!important;stroke:currentColor!important;stroke-width:2.1!important}
+ .vtg-sidebar-member-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;padding:14px 8px 13px;margin:0 0 9px;border-bottom:1px solid #d9dce1;color:#17191b;min-width:0}
+ .vtg-sidebar-member-card .vtg-smc-photo,.vtg-sidebar-member-card .vtg-smc-fallback{width:100px;height:100px;flex:0 0 100px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#f1f3f5;color:#17191b;font-size:26px;font-weight:800;border:3px solid #d9dce1;box-shadow:0 4px 16px #0002}
+ .vtg-sidebar-member-card .vtg-smc-user-id{font-size:15px;font-weight:800;letter-spacing:.02em;color:#17191b;line-height:1.35;overflow-wrap:anywhere;max-width:100%}
+ .vtg-sidebar-member-card .vtg-smc-name{font-size:16px;font-weight:800;color:#17191b;line-height:1.4;overflow-wrap:anywhere;max-width:100%}
+ .vtg-sidebar-member-card .vtg-smc-meta{font-size:14px;font-weight:650;color:#202124;line-height:1.45;overflow-wrap:anywhere;max-width:100%}
+ .vtg-sidebar-member-card .vtg-smc-status{font-size:14px;font-weight:650;color:#202124;line-height:1.45}
  .vtg-sidebar-member-card .vtg-smc-photo.is-editable,.vtg-sidebar-member-card .vtg-smc-fallback.is-editable{cursor:pointer}
  .vtg-sidebar-member-card .vtg-smc-photo.is-editable:hover{outline:3px solid #0003;outline-offset:3px}
  .sidebar>.brand,.side>.brand{display:none!important}
