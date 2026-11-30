@@ -3,7 +3,7 @@ html{font-size:16px!important}
 body{zoom:1!important}
 
 /* Desktop navigation rail must occupy the complete PC viewport. */
-@media(min-width:761px){
+@media(min-width:791px){
   html body .sidebar,
   html body aside.side,
   html body .side{
