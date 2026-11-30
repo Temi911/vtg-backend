@@ -131,10 +131,10 @@
       if(newImg){newImg.src=nextUrl;}else{const fallback=chip.querySelector('.vtg-pi-fallback');if(fallback){const img=document.createElement('img');img.className='vtg-pi-image';img.alt=imageAlt;img.src=nextUrl;fallback.replaceWith(img);img.classList.add('vtg-profile-editable');img.addEventListener('click',edit);}}
       if(oldAvatar){oldAvatar.innerHTML='<img src="'+esc(nextUrl)+'" alt="'+esc(imageAlt)+'">';const im=oldAvatar.querySelector('img');im.style.width='100%';im.style.height='100%';im.style.objectFit='cover';im.style.borderRadius='inherit';}
      }
-     user.avatarUrl=isBusiness?user.avatarUrl:nextUrl;user.logoUrl=isBusiness?nextUrl:null;
+     user.avatarUrl=isBusiness?user.avatarUrl:profile.avatar_url||null;user.logoUrl=isBusiness?nextUrl:null;
      try{const saved=JSON.parse(localStorage.getItem('vtg-auth')||'{}');if(saved.user){saved.user.avatarUrl=user.avatarUrl;saved.user.logoUrl=user.logoUrl;localStorage.setItem('vtg-auth',JSON.stringify(saved));}}catch(_){}
      visibleChange.textContent=isBusiness?'Change logo':'Change photo';if(oldAvatar){delete oldAvatar.dataset.uploading;oldAvatar.title=isBusiness?'Change organisation logo':'Change profile photo';}
-     const note=document.createElement('span');note.className='vtg-pi-status';note.textContent='Saved';chip.append(note);setTimeout(()=>note.remove(),3500);
+     const note=document.createElement('span');note.className='vtg-pi-status';note.textContent=isBusiness?'Saved':'Submitted for admin approval';chip.append(note);setTimeout(()=>note.remove(),3500);
     }catch(error){alert(error?.message||'The image could not be uploaded. Please try again.');visibleChange.textContent=isBusiness?'Change logo':'Change photo';if(oldAvatar){delete oldAvatar.dataset.uploading;oldAvatar.title=isBusiness?'Change organisation logo':'Change profile photo';}}
     finally{visibleChange.disabled=false;fileInput.value='';}
    });
