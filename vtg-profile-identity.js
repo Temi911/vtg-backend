@@ -45,7 +45,7 @@
    }
    const roleLabel=role==='admin'?'Administrator':role.replaceAll('_',' '),identitySub=isBusiness&&profile.full_name&&profile.full_name!==displayName?profile.full_name+' · '+roleLabel:roleLabel;
    const avatarHtml=imageUrl?'<img class="vtg-pi-image" src="'+esc(imageUrl)+'" alt="'+esc(imageAlt)+'">':'<span class="vtg-pi-fallback">'+esc(initials(displayName))+'</span>';
-   const chip=document.createElement('div');chip.className='vtg-profile-identity';chip.innerHTML=avatarHtml+'<span class="vtg-pi-copy"><strong>'+esc(displayName)+'</strong><small>'+esc(roleLabel)+'</small></span><button type="button" class="vtg-pi-change">'+(isBusiness?'Change logo':'Change photo')+'</button><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="'+(isBusiness?'Upload organisation logo':'Upload profile photo')+'">';
+   const chip=document.createElement('div');chip.className='vtg-profile-identity';chip.innerHTML=avatarHtml+'<span class="vtg-pi-copy"><strong>'+esc(displayName)+'</strong><small>'+esc(identitySub)+'</small></span><button type="button" class="vtg-pi-change">'+(isBusiness?'Change logo':'Change photo')+'</button><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="'+(isBusiness?'Upload organisation logo':'Upload profile photo')+'">';
    const fileInput=chip.querySelector('input'),change=chip.querySelector('button');fileInput.className='vtg-pi-file';
    const edit=()=>fileInput.click();change.addEventListener('click',edit);chip.querySelector('.vtg-pi-image,.vtg-pi-fallback')?.addEventListener('click',edit);
    change.disabled=false;
