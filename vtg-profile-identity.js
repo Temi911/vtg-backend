@@ -10,9 +10,9 @@
  .vtg-profile-identity .vtg-pi-copy{display:grid;min-width:0;max-width:150px;text-align:left}
  .vtg-profile-identity .vtg-pi-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
  .vtg-profile-identity .vtg-pi-copy small{color:var(--muted,#687687);font-size:9px;text-transform:capitalize}
- .vtg-profile-identity button{border:0;background:transparent;color:inherit;cursor:pointer;font:700 10px/1.2 inherit;padding:5px 6px;border-radius:6px}
+ .vtg-profile-identity button{border:0;background:transparent;color:inherit;cursor:pointer;font:700 10px/1.2 Inter,Arial,sans-serif;padding:5px 6px;border-radius:6px}
  .vtg-profile-identity button:hover{background:var(--surface2,#f2f5f8)}
- .vtg-profile-identity input{display:none}
+  .vtg-profile-identity input,.vtg-pi-file{display:none!important}
  .vtg-profile-editable{cursor:pointer}
  .vtg-pi-status{font-size:10px;color:var(--muted,#687687);margin-left:4px}
   .vtg-profile-identity .vtg-pi-image{border:1px solid #0001}\n .vtg-pi-existing-change{border:0;background:transparent;color:var(--muted,#687687);font:700 9px/1.2 Inter,Arial,sans-serif;cursor:pointer;padding:4px 6px;border-radius:6px}\n .vtg-pi-existing-change:hover{background:var(--surface2,#f2f5f8)}
@@ -46,7 +46,7 @@
    const roleLabel=role==='admin'?'Administrator':role.replaceAll('_',' '),identitySub=isBusiness&&profile.full_name&&profile.full_name!==displayName?profile.full_name+' · '+roleLabel:roleLabel;
    const avatarHtml=imageUrl?'<img class="vtg-pi-image" src="'+esc(imageUrl)+'" alt="'+esc(imageAlt)+'">':'<span class="vtg-pi-fallback">'+esc(initials(displayName))+'</span>';
    const chip=document.createElement('div');chip.className='vtg-profile-identity';chip.innerHTML=avatarHtml+'<span class="vtg-pi-copy"><strong>'+esc(displayName)+'</strong><small>'+esc(roleLabel)+'</small></span><button type="button" class="vtg-pi-change">'+(isBusiness?'Change logo':'Change photo')+'</button><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="'+(isBusiness?'Upload organisation logo':'Upload profile photo')+'">';
-   const fileInput=chip.querySelector('input'),change=chip.querySelector('button');
+   const fileInput=chip.querySelector('input'),change=chip.querySelector('button');fileInput.className='vtg-pi-file';
    const edit=()=>fileInput.click();change.addEventListener('click',edit);chip.querySelector('.vtg-pi-image,.vtg-pi-fallback')?.addEventListener('click',edit);
    change.disabled=false;
    const imageHost=chip.querySelector('.vtg-pi-image,.vtg-pi-fallback');
