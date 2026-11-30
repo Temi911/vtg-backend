@@ -81,7 +81,7 @@
      if(isBusiness){
       const signed=await client.functions.invoke('vtg-verification/logo-upload-url',{body:{fileName:file.name,mimeType:file.type,fileSize:file.size}});
       if(signed.error||!signed.data?.path||!signed.data?.token)throw signed.error||new Error(signed.data?.error||'Could not prepare the logo upload.');
-      const uploaded=await client.storage.from('vtg-company-logos').uploadToSignedUrl(signed.data.path,signed.data.token,file,{contentType:file.type,upsert:true});
+      const uploaded=await client.storage.from('vtg-company-logos').uploadToSignedUrl(signed.data.path,signed.data.token,file,{contentType:file.type,upsert:false});
       if(uploaded.error)throw uploaded.error;
       const saved=await client.functions.invoke('vtg-verification/logo',{body:{path:signed.data.path}});
       if(saved.error||!saved.data?.logoUrl)throw saved.error||new Error(saved.data?.error||'Could not save the new logo.');
