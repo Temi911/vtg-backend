@@ -24,7 +24,8 @@
    const side=document.querySelector('.sidebar,.side');if(!side)return;
    if(side.querySelector('.vtg-sidebar-member-card'))return;
    const card=document.createElement('section');card.className='vtg-sidebar-member-card';card.setAttribute('aria-label','Your profile');
-   const photo=p.avatar_url?'<img class="vtg-smc-photo" src="'+esc(p.avatar_url)+'" alt="'+esc(name)+' profile picture">':'<div class="vtg-smc-fallback" aria-label="'+esc(name)+'">'+esc(initials(name))+'</div>';\n   const userId=p.vtg_user_id||user.vtgUserId||'VTG ID pending';
+   const photo=p.avatar_url?'<img class="vtg-smc-photo" src="'+esc(p.avatar_url)+'" alt="'+esc(name)+' profile picture">':'<div class="vtg-smc-fallback" aria-label="'+esc(name)+'">'+esc(initials(name))+'</div>';
+   const userId=p.vtg_user_id||user.vtgUserId||'VTG ID pending';
    card.innerHTML=photo+'<div class="vtg-smc-user-id">'+esc(userId)+'</div><div class="vtg-smc-name">'+esc(name)+'</div><div class="vtg-smc-meta">'+esc(email)+'</div><div class="vtg-smc-meta">'+esc(role)+'</div>'+(p.avatar_review_status==='pending'?'<div class="vtg-smc-status">Photo awaiting admin approval</div>':p.avatar_review_status==='rejected'?'<div class="vtg-smc-status">Last photo was not approved</div>':'');
    const existingAvatar=document.getElementById('avatar');
    const picture=card.querySelector('.vtg-smc-photo,.vtg-smc-fallback');
