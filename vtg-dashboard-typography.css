@@ -60,3 +60,28 @@ html body :where(main,.main-content,.dashboard-main,.dashboard-content,.content-
   width:100%;
   min-width:0;
 }
+
+
+/* Dashboard-wide distribution: remove narrow centred content shells and balance gutters. */
+html body :where(.content,.main-content,.dashboard-content,.dashboard-main,.content-area,.page-content,.page-container){
+  width:100%!important;max-width:none!important;margin-inline:0!important;min-width:0;
+  padding-inline:clamp(14px,2.5vw,40px);
+}
+html body :where(.content,.main-content,.dashboard-content,.dashboard-main,.content-area,.page-content,.page-container) > :where(.page,.page-section,.section,.dashboard-grid,.layout-grid){
+  width:100%;min-width:0;
+}
+html body :where(.dashboard-grid,.dashboardGrid,.layout-grid,.layout2,.stats,.tiles,.field-grid,.fieldGrid){
+  min-width:0;
+}
+html body :where(p,li,dd,blockquote,.subtext,.page-head p,.sub,.description,.empty-state p,.desc,.muted-copy){
+  text-align:justify;text-align-last:start;text-justify:inter-word;
+}
+html body :where(nav,nav *,button,.btn,[role="button"],label,input,select,textarea,th,.eyebrow,.badge,.tag){
+  text-align:initial;
+}
+html body :where(.welcome,.page-head,.page-header,.section-head,.section-header,.panel-head,.content-header){
+  justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+@media(max-width:720px){
+ html body :where(.content,.main-content,.dashboard-content,.dashboard-main,.content-area,.page-content,.page-container){padding-inline:14px}
+}
