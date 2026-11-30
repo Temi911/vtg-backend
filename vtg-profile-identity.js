@@ -15,7 +15,7 @@
  .vtg-profile-identity input{display:none}
  .vtg-profile-editable{cursor:pointer}
  .vtg-pi-status{font-size:10px;color:var(--muted,#687687);margin-left:4px}
- .vtg-profile-identity .vtg-pi-image{border:1px solid #0001}
+  .vtg-profile-identity .vtg-pi-image{border:1px solid #0001}\n .vtg-pi-existing-change{border:0;background:transparent;color:var(--muted,#687687);font:700 9px/1.2 Inter,Arial,sans-serif;cursor:pointer;padding:4px 6px;border-radius:6px}\n .vtg-pi-existing-change:hover{background:var(--surface2,#f2f5f8)}
  @media(max-width:640px){.vtg-profile-identity{gap:5px;padding:3px}.vtg-profile-identity .vtg-pi-copy{max-width:90px}.vtg-profile-identity .vtg-pi-copy small{display:none}.vtg-profile-identity button{font-size:9px;padding:4px}}
  `;
  function addStyle(){if(document.getElementById('vtg-profile-identity-style'))return;const s=document.createElement('style');s.id='vtg-profile-identity-style';s.textContent=style;document.head.append(s);}
@@ -51,17 +51,23 @@
    change.disabled=false;
    const imageHost=chip.querySelector('.vtg-pi-image,.vtg-pi-fallback');
    if(imageHost)imageHost.classList.add('vtg-profile-editable');
-   const target=document.querySelector('#vsHeader .vtg-inner-actions')||document.querySelector('header.topbar .topActions,header.topbar .topactions,header.topbar .top-controls,header.topbar .actions,header.topbar .topActions');
-   if(target&&(!oldAvatar||!nameSlot)){const old=target.querySelector('.vtg-profile-identity');if(old)old.remove();target.append(chip);}
-   // Existing dashboard avatar slots are upgraded too (buyer sidebar, bank header, workforce header).
+   // Upgrade existing avatar slots and keep a visible upload control beside them.
    const oldAvatar=document.getElementById('avatar');
+   const nameSlot=document.getElementById('profileName')||document.getElementById('userName');
+   const target=document.querySelector('#vsHeader .vtg-inner-actions')||document.querySelector('header.topbar .topActions,header.topbar .topactions,header.topbar .top-controls,header.topbar .actions,header.topbar .topActions');
+   let visibleChange=change;
+   if(target&&(!oldAvatar||!nameSlot)){const old=target.querySelector('.vtg-profile-identity');if(old)old.remove();target.append(chip);}
+   else if(oldAvatar){
+    visibleChange=document.createElement('button');visibleChange.type='button';visibleChange.className='vtg-pi-existing-change';visibleChange.textContent=isBusiness?'Change logo':'Change photo';visibleChange.title=visibleChange.textContent;
+    oldAvatar.insertAdjacentElement('afterend',visibleChange);document.body.append(fileInput);
+    visibleChange.addEventListener('click',edit);oldAvatar.addEventListener('click',edit);
+   }
    if(oldAvatar){
     oldAvatar.innerHTML=imageUrl?'<img src="'+esc(imageUrl)+'" alt="'+esc(imageAlt)+'">':esc(initials(displayName));
     oldAvatar.setAttribute('aria-label',displayName+' profile image');oldAvatar.title='Your VTG profile image';
     oldAvatar.style.overflow='hidden';
     const img=oldAvatar.querySelector('img');if(img){img.style.width='100%';img.style.height='100%';img.style.objectFit='cover';img.style.borderRadius='inherit';}
    }
-   const nameSlot=document.getElementById('profileName')||document.getElementById('userName');
    if(nameSlot)nameSlot.textContent=displayName;
    // Keep identity available to other dashboard modules in this tab.
    user.avatarUrl=profile.avatar_url||null;user.logoUrl=isBusiness?imageUrl:null;
@@ -69,7 +75,7 @@
    fileInput.addEventListener('change',async()=>{
     const file=fileInput.files?.[0];if(!file)return;
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){alert('Choose a JPG, PNG or WebP image no larger than 5 MB.');fileInput.value='';return;}
-    change.disabled=true;change.textContent='Uploading…';
+    visibleChange.disabled=true;visibleChange.textContent='Uploading…';
     try{
      let nextUrl='';
      if(isBusiness){
@@ -94,10 +100,10 @@
      if(oldAvatar){oldAvatar.innerHTML='<img src="'+esc(nextUrl)+'" alt="'+esc(imageAlt)+'">';const im=oldAvatar.querySelector('img');im.style.width='100%';im.style.height='100%';im.style.objectFit='cover';im.style.borderRadius='inherit';}
      user.avatarUrl=isBusiness?user.avatarUrl:nextUrl;user.logoUrl=isBusiness?nextUrl:null;
      try{const saved=JSON.parse(localStorage.getItem('vtg-auth')||'{}');if(saved.user){saved.user.avatarUrl=user.avatarUrl;saved.user.logoUrl=user.logoUrl;localStorage.setItem('vtg-auth',JSON.stringify(saved));}}catch(_){}
-     change.textContent=isBusiness?'Change logo':'Change photo';
+     visibleChange.textContent=isBusiness?'Change logo':'Change photo';
      const note=document.createElement('span');note.className='vtg-pi-status';note.textContent='Saved';chip.append(note);setTimeout(()=>note.remove(),3500);
-    }catch(error){alert(error?.message||'The image could not be uploaded. Please try again.');change.textContent=isBusiness?'Change logo':'Change photo';}
-    finally{change.disabled=false;fileInput.value='';}
+    }catch(error){alert(error?.message||'The image could not be uploaded. Please try again.');visibleChange.textContent=isBusiness?'Change logo':'Change photo';}
+    finally{visibleChange.disabled=false;fileInput.value='';}
    });
   }catch(error){console.warn('VTG profile identity unavailable:',error);}
  }
