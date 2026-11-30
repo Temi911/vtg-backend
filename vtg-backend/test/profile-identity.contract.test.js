@@ -36,14 +36,14 @@ test('verified business branding appears in public marketplace and finance direc
  assert.match(read('marketplace.html'),/supplier_logo_url/);
  assert.match(read('marketplace.html'),/supplier-logo/);
  assert.match(read('finance-payments.html'),/vtg_verified_bank_directory/);
- assert.match(read('finance-payments.html'),/vtgVerifiedBanks/);
+ assert.match(read('finance-payments.html'),/vtgVerifiedBanks/);\n assert.match(read('vtg-shell.js'),/vtg-profile-identity\\.js/);
 });
 
 test('chat contacts and participant messages render profile photos and business logos',()=>{
  const sql=read('supabase/migrations/20261130120000_vtg_shared_profile_images_branding.sql');
  const js=read('vtg-messenger.js'),css=read('vtg-messenger.css');
  assert.match(sql,/returns table\(user_id uuid, display_name text, role text, avatar_url text, logo_url text\)/i);
- assert.match(sql,/'avatar_url',p\.avatar_url/);
+ assert.match(sql,/'avatar_url',\\s*p\\.avatar_url/);
  assert.match(sql,/'logo_url'/);
  assert.match(js,/vtgm-pick-avatar/);
  assert.match(js,/vtgm-message-avatar/);
