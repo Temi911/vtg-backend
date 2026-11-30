@@ -163,6 +163,3 @@ html[data-vtg-skin="ocean-route"] .vs-footer a[aria-current="page"],html[data-vt
 html[data-vtg-skin="graphite-port"] .vs-footer{border-top-color:#526777}
 html[data-vtg-skin="graphite-port"] .vs-footer h4{color:#526777}
 html[data-vtg-skin="graphite-port"] .vs-footer a[aria-current="page"],html[data-vtg-skin="graphite-port"] .vs-footer a:hover{color:#354956}
-
-/* Site-wide compact scale: reduce the complete interface by 25% consistently. */
-html body{zoom:.75!important}
