@@ -8,7 +8,7 @@ const dashboards=['buyer-dashboard.html','supplier-dashboard.html','workforce-da
 
 test('all user dashboards load the shared compact responsive layout',()=>{
  const css=read('vtg-dashboard-compact.css');
- assert.match(css,/body\\{zoom:\\.92\\}/);assert.match(css,/grid-template-columns:220px minmax\\(0,1fr\\)/);
+ assert.ok(css.includes('body{zoom:.92}'));assert.match(css,/grid-template-columns:220px minmax\\(0,1fr\\)/);
  assert.match(css,/max-width:760px/);
  for(const file of dashboards)assert.ok(read(file).includes('vtg-dashboard-compact.css'),file+' missing compact layout');
 });
