@@ -93,8 +93,8 @@ function renderList(){
  const rows=S.convs.filter(c=>(convTitle(c)+' '+snippet(c.last)).toLowerCase().includes(q));
  if(!S.convs.length){empty(el.list,'No chats yet. Tap “New chat” to message a partner linked to your trade records.');return;}
  if(!rows.length){empty(el.list,'No matching chats.');return;}
- el.list.innerHTML=rows.map(c=>{const t=convTitle(c),u=Number(c.unread||0),live=S.live[c.id];
-  return '<button type="button" role="listitem" class="vtgm-item'+(String(c.id)===String(S.active)?' active':'')+'" data-open="'+esc(c.id)+'"><div class="vtgm-avatar">'+esc(C.initials(t))+'</div><div class="vtgm-item-body"><div class="vtgm-item-top"><strong>'+esc(t)+'</strong><time>'+(c.last?esc(C.time(c.last.created_at)):'')+'</time></div><div class="vtgm-item-bot"><span>'+(live?'📞 Call in progress':esc(snippet(c.last)))+'</span>'+(u?'<b class="vtgm-badge">'+(u>99?'99+':u)+'</b>':'')+'</div></div></button>';}).join('');
+ el.list.innerHTML=rows.map(c=>{const t=convTitle(c),u=Number(c.unread||0),live=S.live[c.id],peer=others(c)[0],photo=peer?.logo_url||peer?.avatar_url||'';
+  return '<button type="button" role="listitem" class="vtgm-item'+(String(c.id)===String(S.active)?' active':'')+'" data-open="'+esc(c.id)+'"><div class="vtgm-avatar">'+(photo?'<img src="'+esc(photo)+'" alt="" loading="lazy">':esc(C.initials(t)))+'</div><div class="vtgm-item-body"><div class="vtgm-item-top"><strong>'+esc(t)+'</strong><time>'+(c.last?esc(C.time(c.last.created_at)):'')+'</time></div><div class="vtgm-item-bot"><span>'+(live?'📞 Call in progress':esc(snippet(c.last)))+'</span>'+(u?'<b class="vtgm-badge">'+(u>99?'99+':u)+'</b>':'')+'</div></div></button>';}).join('');
 }
 function header(){
  const c=conv();if(!c)return;const t=convTitle(c),n=(c.members||[]).length;
