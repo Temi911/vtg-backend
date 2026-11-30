@@ -119,3 +119,81 @@ html,body{max-width:100%;overflow-x:clip}
   :where(main > .wrap,main > .container,main > .page-container,main > .page-content,
          main > .vs-wrap,main > .lp-wrap){padding-inline:16px!important}
 }
+
+
+/* FINAL SITE-WIDE LAYOUT OVERRIDE
+   Reading content is justified; page sections use the available width with
+   equal left/right gutters instead of narrow, centred max-width shells. */
+html body :is(p,li,dd,blockquote,figcaption,.lead,.lede,.intro,.description,
+  .prose,.article-body,.content-copy,.vs-lead,.vs-note,.vs-hint,
+  .subtext,.desc,.muted-copy,.page-intro,.pageIntro,.section-copy){
+  text-align:justify!important;
+  text-align-last:start!important;
+  text-justify:inter-word;
+  hyphens:auto;
+}
+
+/* Let the page canvas and its main content occupy the space between the
+   fixed side gutters. Keep dashboard sidebars and modal/dialog widths intact. */
+html body :is(main,#main,.vs-main,.vs-page,.vs-content,.page-main,
+  .main-content,.dashboard-main,.dashboard-content,.content-area){
+  box-sizing:border-box;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0;
+}
+html body :is(main,#main) > :is(.wrap,.container,.page-container,.page-content,
+  .vs-wrap,.lp-wrap,.shell,.heroIn,.content-wrap,.content-inner),
+html body :is(.vs-wrap,.lp-wrap,.page-container,.page-content,.content-wrap,.content-inner){
+  box-sizing:border-box;
+  width:100%!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+html body :is(main,#main){
+  padding-left:clamp(16px,3vw,48px);
+  padding-right:clamp(16px,3vw,48px);
+}
+html body #main > section{
+  width:100%!important;
+  max-width:none!important;
+}
+html body #main .legal,
+html body #main .guide .panelInner,
+html body .vs-banner figure,
+html body .ai .wrap,
+html body .intel .wrap{
+  width:100%!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+html body .vs-banner{
+  padding-left:clamp(16px,3vw,48px)!important;
+  padding-right:clamp(16px,3vw,48px)!important;
+}
+html body :is(.page-head,.page-header,.section-head,.section-header,
+  .content-header,.dashboard-header,.panel-head,.sectionHead,.headline){
+  justify-content:space-between!important;
+  text-align:left;
+  gap:clamp(12px,2vw,24px);
+}
+html body :is(.section,.page-section,.content-section,.vs-section){
+  width:100%;
+  min-width:0;
+}
+html body :is(.grid,.cards,.card-grid,.feature-grid,.stats-grid,.dashboard-grid,
+  .dashboardGrid,.layout-grid,.layout2,.portGrid,.field-grid,.fieldGrid){
+  min-width:0;
+}
+@media(max-width:720px){
+  html body :is(main,#main){
+    padding-left:16px;
+    padding-right:16px;
+  }
+  html body .vs-banner{
+    padding-left:16px!important;
+    padding-right:16px!important;
+  }
+}
