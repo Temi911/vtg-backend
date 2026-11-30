@@ -85,3 +85,37 @@ html body :where(.welcome,.page-head,.page-header,.section-head,.section-header,
 @media(max-width:720px){
  html body :where(.content,.main-content,.dashboard-content,.dashboard-main,.content-area,.page-content,.page-container){padding-inline:14px}
 }
+
+
+
+/* Requested site-wide 15% reduction. A single root zoom scales typography,
+   controls, spacing, icons and layout dimensions together without changing
+   individual component proportions. */
+html{zoom:.85!important}
+
+/* Keep the page content spread evenly between consistent side margins. */
+html,body{max-width:100%;overflow-x:clip}
+:where(main,.vs-main,.vs-page,.vs-content,.page-main,.main-content,.dashboard-main,.dashboard-content,.content-area){
+  width:100%;max-width:none;min-width:0;
+}
+:where(main > .wrap,main > .container,main > .page-container,main > .page-content,
+       main > .vs-wrap,main > .lp-wrap){
+  width:100%!important;max-width:none!important;margin-inline:0!important;
+  padding-inline:clamp(16px,3vw,48px)!important;
+}
+:where(.content,.main-content,.dashboard-content,.dashboard-main,.page-main,.content-area,.page-content,.page-container){
+  min-width:0;
+}
+:where(p,li,dd,blockquote,figcaption,.lead,.intro,.description,.prose,.article-body,.content-copy){
+  text-align:justify;text-align-last:start;text-justify:inter-word;
+}
+:where(nav,nav *,button,.btn,[role="button"],label,input,select,textarea,th,.eyebrow,.badge,.tag){
+  text-align:initial;
+}
+:where(.section-head,.section-header,.page-head,.page-header,.content-header,.dashboard-header,.panel-head){
+  justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+@media(max-width:720px){
+  :where(main > .wrap,main > .container,main > .page-container,main > .page-content,
+         main > .vs-wrap,main > .lp-wrap){padding-inline:16px!important}
+}
