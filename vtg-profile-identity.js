@@ -22,7 +22,7 @@
  function injectAuth(){
   if(window.VTG_AUTH_READY)return Promise.resolve();
   return new Promise((resolve,reject)=>{
-   const existing=document.querySelector('script[data-vtg-profile-auth]');
+   const existing=document.querySelector('script[data-vtg-profile-auth],script[src*="vtg-supabase-auth.js"]');
    if(existing){existing.addEventListener('load',()=>resolve(),{once:true});existing.addEventListener('error',reject,{once:true});return;}
    const s=document.createElement('script');s.src='/vtg-supabase-auth.js?v=20261130-profile-1';s.dataset.vtgProfileAuth='1';s.onload=resolve;s.onerror=()=>reject(new Error('Sign-in service could not load'));document.head.append(s);
   });
@@ -43,7 +43,7 @@
     const {data:business,error:businessError}=await client.from(table).select('logo_url,'+nameColumn).eq('user_id',user.id).maybeSingle();
     if(!businessError&&business){imageUrl=business.logo_url||'';imageAlt=role==='bank'?'Bank logo':role==='supplier'?'Company logo':'Agency logo';displayName=business[nameColumn]||displayName;}
    }
-   const roleLabel=role==='admin'?'Administrator':role.replaceAll('_',' ');
+   const roleLabel=role==='admin'?'Administrator':role.replaceAll('_',' '),identitySub=isBusiness&&profile.full_name&&profile.full_name!==displayName?profile.full_name+' · '+roleLabel:roleLabel;
    const avatarHtml=imageUrl?'<img class="vtg-pi-image" src="'+esc(imageUrl)+'" alt="'+esc(imageAlt)+'">':'<span class="vtg-pi-fallback">'+esc(initials(displayName))+'</span>';
    const chip=document.createElement('div');chip.className='vtg-profile-identity';chip.innerHTML=avatarHtml+'<span class="vtg-pi-copy"><strong>'+esc(displayName)+'</strong><small>'+esc(roleLabel)+'</small></span><button type="button" class="vtg-pi-change">'+(isBusiness?'Change logo':'Change photo')+'</button><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="'+(isBusiness?'Upload organisation logo':'Upload profile photo')+'">';
    const fileInput=chip.querySelector('input'),change=chip.querySelector('button');
@@ -56,10 +56,10 @@
    const nameSlot=document.getElementById('profileName')||document.getElementById('userName');
    const target=document.querySelector('#vsHeader .vtg-inner-actions')||document.querySelector('header.topbar .topActions,header.topbar .topactions,header.topbar .top-controls,header.topbar .actions,header.topbar .topActions');
    let visibleChange=change;
-   if(target&&(!oldAvatar||!nameSlot)){const old=target.querySelector('.vtg-profile-identity');if(old)old.remove();target.append(chip);}
+   if(target&&(!oldAvatar||!nameSlot)){const old=target.querySelector('.vtg-profile-identity');if(old)old.remove();target.append(chip);if(oldAvatar&&!nameSlot)oldAvatar.hidden=true;}
    else if(oldAvatar){
     visibleChange=document.createElement('button');visibleChange.type='button';visibleChange.className='vtg-pi-existing-change';visibleChange.textContent=isBusiness?'Change logo':'Change photo';visibleChange.title=visibleChange.textContent;
-    oldAvatar.insertAdjacentElement('afterend',visibleChange);document.body.append(fileInput);
+    const signout=oldAvatar.parentElement?.querySelector('#signout');if(signout)signout.insertAdjacentElement('beforebegin',visibleChange);else oldAvatar.parentElement?.append(visibleChange);document.body.append(fileInput);
     visibleChange.addEventListener('click',edit);oldAvatar.addEventListener('click',edit);
    }
    if(oldAvatar){
