@@ -12,7 +12,7 @@
   if(result.error)throw result.error;
   const items=Array.isArray(result.data)?result.data:[];
   count.textContent=items.length+' awaiting review';
-  if(!items.length){rows.innerHTML='<tr><td colspan="5" class="emptyHint">No buyer profile photos are waiting for approval.</td></tr>';return;}
+  if(!items.length){rows.innerHTML='<tr><td colspan="5" class="emptyHint">No profile photos are waiting for approval.</td></tr>';return;}
   rows.innerHTML=items.map((item,i)=>'<tr>'+
    '<td><strong>'+esc(item.full_name||'Buyer')+'</strong></td>'+
    '<td>'+esc(item.email||'—')+'</td>'+
@@ -43,13 +43,13 @@
    if(note===null)return;
    note=note.trim();
    if(!note){window.alert('A reason is required when disapproving a photo.');return;}
-  }else if(!window.confirm('Approve this buyer profile photo? It will become visible in the buyer dashboard and chat messages.'))return;
+  }else if(!window.confirm('Approve this profile photo? It will become visible in the buyer dashboard and chat messages.'))return;
   button.disabled=true;
   const decision=button.dataset.photoDecision;
   try{
    const result=await client.rpc('vtg_admin_review_profile_photo',{p_user_id:item.user_id,p_decision:decision,p_note:note});
    if(result.error)throw result.error;
-   window.alert(decision==='approved'?'Profile photo approved.':'Profile photo disapproved. The buyer can submit another photo.');
+   window.alert(decision==='approved'?'Profile photo approved.':'Profile photo disapproved. The account holder can submit another photo.');
    await load();
   }catch(error){window.alert(error.message||'The profile photo review could not be saved.');button.disabled=false;}
  });
