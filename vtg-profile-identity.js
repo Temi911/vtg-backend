@@ -16,6 +16,14 @@
  .vtg-profile-editable{cursor:pointer}
  .vtg-pi-status{font-size:10px;color:var(--muted,#687687);margin-left:4px}
   .vtg-profile-identity .vtg-pi-image{border:1px solid #0001}
+ .vtg-buyer-header-profile{display:flex;align-items:center;gap:9px;margin-left:8px;padding:3px 10px 3px 4px;border-left:1px solid var(--line,#dfe5ec);min-width:0;color:var(--ink,#17212b)}
+ .vtg-buyer-header-profile img,.vtg-buyer-header-profile .vtg-bhp-fallback{width:36px;height:36px;flex:0 0 36px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#f1e4e2;color:#702a30;font-weight:800}
+ .vtg-buyer-header-profile .vtg-bhp-copy{display:grid;min-width:0;max-width:160px;line-height:1.25}
+ .vtg-buyer-header-profile strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .vtg-buyer-header-profile small{font-size:10px;color:var(--muted,#687687);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .vtg-buyer-header-profile em{font-size:9px;color:#9a6a18;font-style:normal}
+ @media(max-width:760px){.vtg-buyer-header-profile{gap:5px;padding:2px 4px;margin-left:2px}.vtg-buyer-header-profile img,.vtg-buyer-header-profile .vtg-bhp-fallback{width:30px;height:30px;flex-basis:30px}.vtg-buyer-header-profile .vtg-bhp-copy{max-width:92px}.vtg-buyer-header-profile small{display:none}}
+ @media(max-width:480px){.vtg-buyer-header-profile .vtg-bhp-copy{display:none}.vtg-buyer-header-profile{border-left:0;padding:0}}
  html[data-vtg-role="buyer"] .profile .avatar{position:relative;cursor:pointer;overflow:hidden;isolation:isolate}
  html[data-vtg-role="buyer"] .profile .avatar:after{content:'＋';position:absolute;right:0;bottom:0;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:#1558D6;color:#fff;border:2px solid var(--panel,#fff);font:800 11px/1 Arial,sans-serif;z-index:2}
  html[data-vtg-role="buyer"] .profile .avatar[data-uploading='true']:after{content:'…';background:#687687}
@@ -38,7 +46,7 @@
    const auth=await window.VTG_AUTH_READY;
    const current=await auth.getCurrent();if(!current?.user)return;
    const client=auth.client,user=current.user;
-   const {data:profile,error}=await client.from('profiles').select('id,full_name,role,account_environment,avatar_url,avatar_alt').eq('id',user.id).maybeSingle();
+   const {data:profile,error}=await client.from('profiles').select('id,full_name,email,role,account_environment,avatar_url,avatar_alt,pending_avatar_url,avatar_review_status,avatar_review_note').eq('id',user.id).maybeSingle();
    if(error)throw error;if(!profile)return;
    let imageUrl=profile.avatar_url||'',imageAlt=profile.avatar_alt||'Member profile photo',displayName=profile.full_name||user.fullName||user.email||'VTG member';
    const role=profile.role||user.role||'buyer',isBusiness=['supplier','bank','agent'].includes(role)&&profile.account_environment!=='staff';
@@ -79,6 +87,18 @@
     const img=oldAvatar.querySelector('img');if(img){img.style.width='100%';img.style.height='100%';img.style.objectFit='cover';img.style.borderRadius='inherit';}
    }
    if(nameSlot)nameSlot.textContent=displayName;
+   let headerStatus=null;
+   if(role==='buyer'){
+    const headerTarget=document.querySelector('.topbar .actions');
+    if(headerTarget){
+     const header=document.createElement('div');header.className='vtg-buyer-header-profile';
+     header.innerHTML=(imageUrl?'<img src="'+esc(imageUrl)+'" alt="'+esc(imageAlt)+'">':'<span class="vtg-bhp-fallback">'+esc(initials(displayName))+'</span>')+
+      '<span class="vtg-bhp-copy"><strong>'+esc(displayName)+'</strong><small>'+esc(profile.email||user.email||'Buyer account')+'</small><em data-avatar-review-status></em></span>';
+     headerTarget.append(header);headerStatus=header.querySelector('[data-avatar-review-status]');
+     if(headerStatus&&profile.avatar_review_status==='pending')headerStatus.textContent='Photo awaiting admin approval';
+     else if(headerStatus&&profile.avatar_review_status==='rejected')headerStatus.textContent='Last photo was not approved';
+    }
+   }
    // Keep identity available to other dashboard modules in this tab.
    user.avatarUrl=profile.avatar_url||null;user.logoUrl=isBusiness?imageUrl:null;
    try{const saved=JSON.parse(localStorage.getItem('vtg-auth')||'{}');if(saved.user){saved.user.avatarUrl=user.avatarUrl;saved.user.logoUrl=user.logoUrl;localStorage.setItem('vtg-auth',JSON.stringify(saved));}}catch(_){}
@@ -102,8 +122,9 @@
       const uploaded=await client.storage.from('vtg-profile-images').upload(path,file,{cacheControl:'3600',contentType:file.type,upsert:false});
       if(uploaded.error)throw uploaded.error;
       nextUrl=client.storage.from('vtg-profile-images').getPublicUrl(path).data.publicUrl;
-      const updated=await client.from('profiles').update({avatar_url:nextUrl,avatar_alt:displayName+' profile photo',updated_at:new Date().toISOString()}).eq('id',user.id);
+      const updated=await client.from('profiles').update({pending_avatar_url:nextUrl,avatar_review_status:'pending',avatar_review_note:null,updated_at:new Date().toISOString()}).eq('id',user.id);
       if(updated.error)throw updated.error;
+      if(headerStatus)headerStatus.textContent='Photo awaiting admin approval';
      }
      const newImg=chip.querySelector('.vtg-pi-image');
      if(newImg){newImg.src=nextUrl;}else{const fallback=chip.querySelector('.vtg-pi-fallback');if(fallback){const img=document.createElement('img');img.className='vtg-pi-image';img.alt=imageAlt;img.src=nextUrl;fallback.replaceWith(img);img.classList.add('vtg-profile-editable');img.addEventListener('click',edit);}}
