@@ -7,9 +7,34 @@
   body{zoom:.69}
   .app{grid-template-columns:220px minmax(0,1fr)!important}
   .layout{grid-template-columns:220px minmax(0,1fr)!important}
+
+  /* Keep the navigation rail full-height while the workspace scrolls.
+     Expanded navigation can scroll inside the rail rather than extending
+     the entire page, and short menus still receive a full-height backdrop. */
+  :where(.sidebar,.side){
+    position:sticky!important;
+    top:0!important;
+    align-self:start!important;
+    height:100vh!important;
+    min-height:100vh!important;
+    max-height:100vh!important;
+    box-sizing:border-box!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+  }
 }
 @media (max-width:760px){
   body{zoom:.75}
+  :where(.sidebar,.side){
+    position:relative!important;
+    top:auto!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
   :where(.content,.main-content,.workspace-content){padding-left:12px!important;padding-right:12px!important}
 }
 :where(.sidebar,.side){padding:15px 10px!important}
