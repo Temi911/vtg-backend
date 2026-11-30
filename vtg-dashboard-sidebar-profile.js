@@ -3,7 +3,7 @@
  'use strict';
  if(window.__vtgSidebarMemberCard)return;window.__vtgSidebarMemberCard=true;
  const css=`/* Keep the member identity and all sidebar navigation legible above dashboard theme styles. */
- @media(min-width:761px){html body .sidebar,html body aside.side,html body .side{position:sticky!important;top:0!important;align-self:start!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;max-height:100vh!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important}}
+ @media(min-width:791px){html body .sidebar,html body aside.side,html body .side{position:sticky!important;top:0!important;align-self:start!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;max-height:100vh!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important}}
 
  html body .sidebar,html body aside.side,html body .side{background:#fff!important;color:#000!important;border-right:1px solid #d9dce1!important}
  html[data-skin][data-theme] body .sidebar :is(*,.groupBtn[aria-expanded="true"],.items a.active,.nav-btn.active,.navbtn.active){color:#000!important;font-weight:700!important}
