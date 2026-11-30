@@ -40,7 +40,7 @@
    if(isBusiness){
     const table=({supplier:'supplier_profiles',bank:'bank_profiles',agent:'agent_profiles'})[role];
     const nameColumn=({supplier:'company_name',bank:'bank_name',agent:'agency_name'})[role];
-    const {data:business,businessError}=await client.from(table).select('logo_url,'+nameColumn).eq('user_id',user.id).maybeSingle();
+    const {data:business,error:businessError}=await client.from(table).select('logo_url,'+nameColumn).eq('user_id',user.id).maybeSingle();
     if(!businessError&&business){imageUrl=business.logo_url||'';imageAlt=role==='bank'?'Bank logo':role==='supplier'?'Company logo':'Agency logo';displayName=business[nameColumn]||displayName;}
    }
    const roleLabel=role==='admin'?'Administrator':role.replaceAll('_',' ');
@@ -52,7 +52,7 @@
    const imageHost=chip.querySelector('.vtg-pi-image,.vtg-pi-fallback');
    if(imageHost)imageHost.classList.add('vtg-profile-editable');
    const target=document.querySelector('#vsHeader .vtg-inner-actions')||document.querySelector('header.topbar .topActions,header.topbar .topactions,header.topbar .top-controls,header.topbar .actions,header.topbar .topActions');
-   if(target){const old=target.querySelector('.vtg-profile-identity');if(old)old.remove();target.append(chip);}
+   if(target&&(!oldAvatar||!nameSlot)){const old=target.querySelector('.vtg-profile-identity');if(old)old.remove();target.append(chip);}
    // Existing dashboard avatar slots are upgraded too (buyer sidebar, bank header, workforce header).
    const oldAvatar=document.getElementById('avatar');
    if(oldAvatar){
