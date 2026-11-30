@@ -234,3 +234,6 @@ th,td{padding-block:0.65rem}
     padding-bottom:8px!important;
   }
 }
+
+/* Site-wide 25% compact scale: applies the same 75% visual scale as VTG Shell. */
+html{zoom:.75!important}
