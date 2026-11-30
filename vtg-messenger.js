@@ -168,9 +168,10 @@ function rowHtml(m,prev,c,tn){
  }
  const foot='<span class="vtgm-meta">'+(m.starred?'<span class="vtgm-mstar">'+ic.star+'</span>':'')+(m.pinned?'<span class="vtgm-mpin">'+ic.pin+'</span>':'')+(m.edited_at&&!m.deleted?'<em>edited</em>':'')+'<time>'+esc(C.time(m.created_at))+'</time>'+statusIcon(m)+'</span>';
  const senderPhoto=member?(member.logo_url||member.avatar_url||''):'';
- const senderAvatar=!self&&first?'<span class="vtgm-message-avatar">'+(senderPhoto?'<img src="'+esc(senderPhoto)+'" alt="" loading="lazy">':esc(C.initials(member?.name||groupName(c,m))))+'</span>':'';
+ const senderAvatar=first?'<span class="vtgm-message-avatar" aria-label="'+esc(member?.name||groupName(c,m))+' profile photo">'+(senderPhoto?'<img src="'+esc(senderPhoto)+'" alt="" loading="lazy">':esc(C.initials(member?.name||groupName(c,m))))+'</span>':'';
+ const bubble='<div class="vtgm-bubble'+(m.kind==='voice'?' voice':'')+(m.deleted?' deleted':'')+(isGroup&&!self?' tone'+tone:'')+'" role="button" tabindex="0" aria-haspopup="menu" aria-label="Message options">'+inner+(m.deleted?'':'<button type="button" class="vtgm-chev" data-chev aria-label="Message options">'+ic.chev+'</button>')+foot+reactHtml(m)+'</div>';
  return dayHdr+'<div class="vtgm-row '+side+(first?' first':'')+'" data-mid="'+esc(m.id)+'" data-side="'+(self?'outgoing':'incoming')+'" data-sender="'+esc(m.sender_id)+'" style="display:flex;justify-content:'+(self?'flex-end':'flex-start')+'">'
-  +senderAvatar+'<div class="vtgm-bubble'+(m.kind==='voice'?' voice':'')+(m.deleted?' deleted':'')+(isGroup&&!self?' tone'+tone:'')+'" role="button" tabindex="0" aria-haspopup="menu" aria-label="Message options">'+inner+(m.deleted?'':'<button type="button" class="vtgm-chev" data-chev aria-label="Message options">'+ic.chev+'</button>')+foot+reactHtml(m)+'</div></div>';
+  +(self?bubble+senderAvatar:senderAvatar+bubble)+'</div>';
 }
 function draw(keep){
  const c=conv(),tn=tones(c),atBottom=el.log.scrollHeight-el.log.scrollTop-el.log.clientHeight<140;
