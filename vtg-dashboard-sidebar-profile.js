@@ -15,7 +15,7 @@
  `;
  const addStyle=()=>{if(document.getElementById('vtg-sidebar-member-card-style'))return;const s=document.createElement('style');s.id='vtg-sidebar-member-card-style';s.textContent=css;document.head.append(s)};
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const initials=s=>String(s||'VTG').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'V';
+ const initials=s=>String(s||'VTG').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'V';
  async function start(){
   try{
    const ready=window.VTG_AUTH_READY;if(!ready)return;const auth=await ready;const current=await auth.getCurrent();if(!current?.user)return;
