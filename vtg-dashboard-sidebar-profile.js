@@ -2,18 +2,27 @@
 (function(){
  'use strict';
  if(window.__vtgSidebarMemberCard)return;window.__vtgSidebarMemberCard=true;
- const css=`.vtg-sidebar-member-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 8px 12px;margin:0 0 8px;border-bottom:1px solid #2c343d;color:#f5f7f9;min-width:0}
- .vtg-sidebar-member-card .vtg-smc-photo,.vtg-sidebar-member-card .vtg-smc-fallback{width:100px;height:100px;flex:0 0 100px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#f1d6d4;color:#81232a;font-size:26px;font-weight:800;border:3px solid #ffffff22;box-shadow:0 4px 16px #0003}
- .vtg-sidebar-member-card .vtg-smc-user-id{font-size:10px;font-weight:800;letter-spacing:.04em;color:#d3dbe3;line-height:1.25;overflow-wrap:anywhere;max-width:100%}
- .vtg-sidebar-member-card .vtg-smc-name{font-size:12px;font-weight:900;line-height:1.3;overflow-wrap:anywhere;max-width:100%}
- .vtg-sidebar-member-card .vtg-smc-meta{font-size:10px;font-weight:800;line-height:1.4;color:#c5ced7;overflow-wrap:anywhere;max-width:100%}
- .vtg-sidebar-member-card .vtg-smc-status{font-size:10px;color:#f0c36c;line-height:1.4}
+ const css=`/* Keep the member identity and all sidebar navigation legible above dashboard theme styles. */
+ html body .sidebar,html body aside.side,html body .side{background:#fff!important;color:#000!important;border-right:1px solid #d9dce1!important}
+ html[data-skin][data-theme] body .sidebar :is(*,.groupBtn[aria-expanded="true"],.items a.active,.nav-btn.active,.navbtn.active){color:#000!important;font-weight:700!important}
+ html body .sidebar :is(.brand strong,.profile strong,.sidebarBottom strong,.sidebar-bottom strong,.vtg-smc-name){color:#000!important;font-size:14px!important;font-weight:800!important}
+ html body .sidebar :is(.brand small,.workspace-tag,.label,.navLabel,.navlabel,.nav-label,.sidebar-bottom p,.sidebar-bottom a,.profile small,.sidebarBottom p){color:#000!important;font-size:12.5px!important;font-weight:750!important}
+ html body .sidebar :is(.groupBtn,.navgroup-toggle,.nav button,.nav a,.nav-btn,.navbtn){color:#000!important;font-size:14px!important;font-weight:800!important;line-height:1.4!important;padding:10px 11px!important}
+ html body .sidebar :is(.items a,.navgroup a,.navitem,.nav-link){color:#000!important;font-size:13.5px!important;font-weight:750!important;line-height:1.4!important;padding:9px 9px!important}
+ html body .sidebar svg{color:#000!important;stroke:#000!important;stroke-width:2.25!important}
+ .vtg-sidebar-member-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;padding:14px 8px 13px;margin:0 0 9px;border-bottom:1px solid #d9dce1;color:#000;min-width:0}
+ .vtg-sidebar-member-card .vtg-smc-photo,.vtg-sidebar-member-card .vtg-smc-fallback{width:100px;height:100px;flex:0 0 100px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#f1f3f5;color:#000;font-size:26px;font-weight:850;border:3px solid #d9dce1;box-shadow:0 4px 16px #0002}
+ .vtg-sidebar-member-card .vtg-smc-user-id{font-size:13px;font-weight:850;letter-spacing:.02em;color:#000;line-height:1.35;overflow-wrap:anywhere;max-width:100%}
+ .vtg-sidebar-member-card .vtg-smc-name{font-size:14px;font-weight:850;color:#000;line-height:1.4;overflow-wrap:anywhere;max-width:100%}
+ .vtg-sidebar-member-card .vtg-smc-meta{font-size:12.5px;font-weight:750;color:#000;line-height:1.45;overflow-wrap:anywhere;max-width:100%}
+ .vtg-sidebar-member-card .vtg-smc-status{font-size:12.5px;font-weight:750;color:#000;line-height:1.45}
  .vtg-sidebar-member-card .vtg-smc-photo.is-editable,.vtg-sidebar-member-card .vtg-smc-fallback.is-editable{cursor:pointer}
- .vtg-sidebar-member-card .vtg-smc-photo.is-editable:hover{outline:3px solid #ffffff55;outline-offset:3px}
+ .vtg-sidebar-member-card .vtg-smc-photo.is-editable:hover{outline:3px solid #0003;outline-offset:3px}
  .sidebar>.brand,.side>.brand{display:none!important}
  .sidebar>.profile{display:none!important}
- @media(max-width:680px){.vtg-sidebar-member-card{padding:16px 8px 14px}.vtg-sidebar-member-card .vtg-smc-photo,.vtg-sidebar-member-card .vtg-smc-fallback{width:88px;height:88px;flex-basis:88px}}
+ @media(max-width:680px){.vtg-sidebar-member-card{padding:14px 8px 12px}.vtg-sidebar-member-card .vtg-smc-photo,.vtg-sidebar-member-card .vtg-smc-fallback{width:88px;height:88px;flex-basis:88px}}
  `;
+
  const addStyle=()=>{if(document.getElementById('vtg-sidebar-member-card-style'))return;const s=document.createElement('style');s.id='vtg-sidebar-member-card-style';s.textContent=css;document.head.append(s)};
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const initials=s=>String(s||'VTG').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'V';
