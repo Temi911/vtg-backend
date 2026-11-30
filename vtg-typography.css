@@ -234,3 +234,28 @@ th,td{padding-block:0.65rem}
     padding-bottom:8px!important;
   }
 }
+
+
+/* Site-wide editorial alignment and balanced page width.
+   Keep controls and navigation aligned naturally; justify reading content only. */
+:where(p,li,dd,blockquote,figcaption,.lead,.intro,.page-intro,.pageIntro,.description,.prose,.article-body,.content-copy){
+  text-align:justify!important;
+  text-align-last:start;
+  text-justify:inter-word;
+}
+:where(main,.page-main,.main-content,.content-area,.dashboard-main,.dashboard-content){
+  width:100%;
+  min-width:0;
+}
+:where(main > .container,main > .page-container,main > .page-content,
+       .page-main > .container,.page-main > .page-container,
+       .main-content > .container,.content-area > .container,
+       .dashboard-main > .container,.dashboard-content > .container){
+  width:100%!important;
+  max-width:none!important;
+  margin-inline:0!important;
+}
+:where(.page-head,.page-header,.section-head,.section-header,.content-header,.dashboard-header){
+  justify-content:space-between;
+  text-align:left;
+}
