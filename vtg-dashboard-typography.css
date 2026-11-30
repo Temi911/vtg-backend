@@ -45,3 +45,18 @@ html body .record-list,html body .table-wrap,html body .stats,html body .field-g
   html body .page-head{margin-bottom:17px;gap:12px}
   html body table{font-size:12px}
 }
+
+
+/* Dashboard copy alignment: use the full content column, not centred text blocks. */
+html body :where(p,li,dd,blockquote,.subtext,.page-head p,.sub,.description,.empty-state p){
+  text-align:justify!important;
+  text-align-last:start;
+  text-justify:inter-word;
+}
+html body :where(.page-head,.page-header,.section-head,.section-header,.panel-head,.content-header){
+  justify-content:space-between;
+}
+html body :where(main,.main-content,.dashboard-main,.dashboard-content,.content-area){
+  width:100%;
+  min-width:0;
+}
