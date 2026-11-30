@@ -16,9 +16,9 @@
  .vtg-profile-editable{cursor:pointer}
  .vtg-pi-status{font-size:10px;color:var(--muted,#687687);margin-left:4px}
   .vtg-profile-identity .vtg-pi-image{border:1px solid #0001}
- .buyer-dashboard .profile .avatar{position:relative;cursor:pointer;overflow:hidden;isolation:isolate}
- .buyer-dashboard .profile .avatar:after{content:'＋';position:absolute;right:0;bottom:0;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:#1558D6;color:#fff;border:2px solid var(--panel,#fff);font:800 11px/1 Arial,sans-serif;z-index:2}
- .buyer-dashboard .profile .avatar[data-uploading='true']:after{content:'…';background:#687687}
+ html[data-vtg-role="buyer"] .profile .avatar{position:relative;cursor:pointer;overflow:hidden;isolation:isolate}
+ html[data-vtg-role="buyer"] .profile .avatar:after{content:'＋';position:absolute;right:0;bottom:0;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:#1558D6;color:#fff;border:2px solid var(--panel,#fff);font:800 11px/1 Arial,sans-serif;z-index:2}
+ html[data-vtg-role="buyer"] .profile .avatar[data-uploading='true']:after{content:'…';background:#687687}
  .vtg-pi-existing-change{border:0;background:transparent;color:var(--muted,#687687);font:700 9px/1.2 Inter,Arial,sans-serif;cursor:pointer;padding:4px 6px;border-radius:6px}
  .vtg-pi-existing-change:hover{background:var(--surface2,#f2f5f8)}
  @media(max-width:640px){.vtg-profile-identity{gap:5px;padding:3px}.vtg-profile-identity .vtg-pi-copy{max-width:90px}.vtg-profile-identity .vtg-pi-copy small{display:none}.vtg-profile-identity button{font-size:9px;padding:4px}}
