@@ -22,6 +22,24 @@
  .sidebar>.brand,.side>.brand{display:none!important}
  .sidebar>.profile{display:none!important}
  @media(max-width:680px){.vtg-sidebar-member-card{padding:14px 8px 12px}.vtg-sidebar-member-card .vtg-smc-photo,.vtg-sidebar-member-card .vtg-smc-fallback{width:88px;height:88px;flex-basis:88px}}
+
+ /* Appearance-aware member identity: never hide the name/email when profile-row lookup is unavailable. */
+ html[data-theme="dark"] body .sidebar,html[data-theme="dark"] body aside.side,html[data-theme="dark"] body .side{background:#091725!important;color:#f4f7fb!important;border-right-color:#20384b!important}
+ html[data-theme="dark"] body .sidebar :is(.brand strong,.profile strong,.sidebarBottom strong,.sidebar-bottom strong,.vtg-smc-name){color:#fff!important}
+ html[data-theme="dark"] body .sidebar :is(.brand small,.workspace-tag,.label,.navLabel,.navlabel,.nav-label,.sidebar-bottom p,.sidebar-bottom a,.profile small,.sidebarBottom p){color:#c5d1dc!important}
+ html[data-theme="dark"] body .sidebar :is(.groupBtn,.navgroup-toggle,.nav button,.nav a,.nav-btn,.navbtn){color:#dce6ef!important}
+ html[data-theme="dark"] body .sidebar :is(.items a,.navgroup a,.navitem,.nav-link){color:#c5d1dc!important}
+ html[data-theme="dark"] .vtg-sidebar-member-card{color:#f4f7fb!important;border-bottom-color:#294052!important}
+ html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-user-id,
+ html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-name,
+ html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-meta,
+ html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-status{color:#f4f7fb!important}
+ html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-photo,
+ html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-fallback{background:#172b3b!important;color:#fff!important;border-color:#38536a!important}
+ html[data-theme="light"] .vtg-sidebar-member-card .vtg-smc-name{color:#17191b!important}
+ html[data-theme="light"] .vtg-sidebar-member-card .vtg-smc-meta,
+ html[data-theme="light"] .vtg-sidebar-member-card .vtg-smc-user-id{color:#202124!important}
+
  `;
 
  const addStyle=()=>{if(document.getElementById('vtg-sidebar-member-card-style'))return;const s=document.createElement('style');s.id='vtg-sidebar-member-card-style';s.textContent=css;document.head.append(s)};
@@ -29,8 +47,10 @@
  const initials=s=>String(s||'VTG').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'V';
  async function start(){
   try{
-   const ready=window.VTG_AUTH_READY;if(!ready)return;const auth=await ready;const current=await auth.getCurrent();if(!current?.user)return;
-   const user=current.user,client=auth.client;const {data:p,error}=await client.from('profiles').select('full_name,email,role,avatar_url,avatar_review_status,vtg_user_id').eq('id',user.id).maybeSingle();if(error||!p)return;
+   const ready=window.VTG_AUTH_READY;const auth=ready?await ready:window.VTGAuth;if(!auth?.getCurrent)return;
+   const current=await auth.getCurrent();if(!current?.user)return;
+   const user=current.user;let p={};
+   try{if(auth.client){const result=await auth.client.from('profiles').select('full_name,email,role,avatar_url,avatar_review_status,vtg_user_id').eq('id',user.id).maybeSingle();if(!result.error&&result.data)p=result.data;}}catch(e){console.warn('VTG profile details unavailable; using signed-in account details:',e)}
    const name=p.full_name||user.fullName||user.email||'VTG member',email=p.email||user.email||'',role=(p.role||user.role||'member').replaceAll('_',' ');
    const side=document.querySelector('.sidebar,.side');if(!side)return;
    if(side.querySelector('.vtg-sidebar-member-card'))return;
