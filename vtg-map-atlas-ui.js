@@ -59,7 +59,7 @@
   }
   function loadCore(){
     if(window.VTGMap)return Promise.resolve();
-    return new Promise(function(res,rej){var s=document.createElement('script');s.src='/vtg-map-core.js?v=20261118-map-1';s.onload=function(){window.VTGMap?res():rej(Error('map core'))};s.onerror=function(){rej(Error('map core'))};document.head.appendChild(s)});
+    return new Promise(function(res,rej){var s=document.createElement('script');s.src='/vtg-map-core.js?v=20261208-map-2';s.onload=function(){window.VTGMap?res():rej(Error('map core'))};s.onerror=function(){rej(Error('map core'))};document.head.appendChild(s)});
   }
   function ensureLeaflet(){return loadCore().then(function(){return window.VTGMap.ensureLeaflet()});}
   async function open(){
