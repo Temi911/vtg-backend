@@ -15,7 +15,7 @@
   var PROVIDERS=[
     {name:'OpenStreetMap',url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',opt:{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}},
     {name:'CARTO',url:'https://{s}.basemaps.cartocdn.com/{style}/{z}/{x}/{y}{r}.png',opt:{subdomains:'abcd',maxZoom:20,attribution:'&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}},
-    {name:'Esri',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',opt:{maxZoom:19,attribution:'Tiles &copy; Esri'}}
+    {name:'OpenStreetMap DE',url:'https://tile.openstreetmap.de/{z}/{x}/{y}.png',opt:{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}}
   ];
   var COLORS={
     light:{ocean:'#cfe5f1',land:'#f4f0e4',line:'#b7c3cb'},
@@ -60,7 +60,7 @@
   function basemap(L,map,opts){
     opts=opts||{};
     var node=map.getContainer();
-    var state={tilesOk:false,idx:0,failed:0,layer:null,land:null};
+    var state={tilesOk:false,idx:0,failed:0,layer:null,land:null,timer:null};
     function paint(){
       var c=COLORS[theme()];
       node.style.background=c.ocean;
@@ -82,23 +82,27 @@
     function say(t){if(t){note.textContent=t;note.style.display='block'}else note.style.display='none'}
 
     function useProvider(i){
+      if(state.timer){clearTimeout(state.timer);state.timer=null}
       if(state.layer){map.removeLayer(state.layer);state.layer=null}
       if(i>=PROVIDERS.length){
-        say('Showing the VTG world map. Detailed street tiles are not reachable from this network.');
+        say('Showing the built-in VTG world map. Street-map tiles are temporarily unavailable.');
         return;
       }
-      state.idx=i;state.failed=0;
+      state.idx=i;state.failed=0;state.tilesOk=false;
       var p=PROVIDERS[i];
       var o=Object.assign({},p.opt);
       var url=p.url;
       if(p.name==='CARTO'){url=url.replace('{style}',theme()==='light'?'light_all':'dark_all')}
       var layer=L.tileLayer(url,o).addTo(map);
-      layer.on('tileload',function(){state.tilesOk=true;state.failed=0;say('')});
+      layer.on('tileload',function(){state.tilesOk=true;state.failed=0;if(state.timer){clearTimeout(state.timer);state.timer=null}say('')});
       layer.on('tileerror',function(){
         state.failed++;
-        if(!state.tilesOk&&state.failed>=3&&state.layer===layer)useProvider(i+1);
+        if(!state.tilesOk&&state.failed>=2&&state.layer===layer)useProvider(i+1);
       });
       state.layer=layer;
+      /* Some providers return an error tile (including API-key notices) instead of a network error.
+         Move on quickly if no genuine tile arrives; the local vector world remains underneath. */
+      state.timer=setTimeout(function(){if(!state.tilesOk&&state.layer===layer)useProvider(i+1)},4500);
     }
     useProvider(0);
     // a provider that worked once but stops (rate limit): try the next one
