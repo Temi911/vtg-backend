@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-theme="light">
 <head><script src="/vtg-lang.js?v=20261129-lang-4"></script>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/assets/vtg-app-icon.svg">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1558D6">
 <title>Staff & Operations | Vintage Trade Global</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +25,7 @@ html[data-theme="light"] .vtg-header-brand .logo-light{display:none!important}
 <link rel="stylesheet" href="/vtg-dashboard-typography.css?v=20261021-1">
 <link rel="stylesheet" href="/vtg-dash.css?v=20261127-overlay-1">
 <link rel="stylesheet" href="/vtg-type.css"><style>html.vtg-auth-pending body{visibility:hidden}</style><script>document.documentElement.classList.add("vtg-auth-pending")</script><script src="/vtg-supabase-auth.js?v=20261115-uid-1"></script>
-<link rel="stylesheet" href="/vtg-loader.css?v=20261117-lang-1"><script src="/vtg-loader.js?v=20261117-lang-1" defer></script><style id="vtg-no-shared-header">html:root{--vf-h:0px}</style><link rel="stylesheet" href="/vtg-dashboard-compact.css?v=20261130-compact-3"></head>
+<link rel="stylesheet" href="/vtg-loader.css?v=20261117-lang-1"><script src="/vtg-loader.js?v=20261117-lang-1" defer></script><style id="vtg-no-shared-header">html:root{--vf-h:0px}</style><link rel="stylesheet" href="/vtg-dashboard-compact.css?v=20261130-compact-3"><link rel="stylesheet" href="/vtg-dashboard-nav-fold.css?v=20261208-1"></head>
 <body id="vtg-dashboard-top"><script>(async function(){const requested=(new URLSearchParams(location.search).get("workspace")||"staff").toLowerCase();try{const auth=await window.VTG_AUTH_READY;const current=await auth.getCurrent();if(!current||current.user.accountEnvironment!=="staff"||!current.user.isActive)throw new Error("Staff access required");if(current.user.role!=="admin"&&!(current.user.workforceMemberships||[]).some(m=>m.status==="active"&&m.workspace_role===requested))throw new Error("Workspace not assigned");const saved=JSON.parse(localStorage.getItem("vtg-auth")||"{}");if(saved.user){saved.user.workspaceRole=current.user.role==="admin"?"admin":requested;localStorage.setItem("vtg-auth",JSON.stringify(saved))}document.documentElement.classList.remove("vtg-auth-pending")}catch(_){location.replace("/workforce-access.html?workspace="+encodeURIComponent(requested))}})();</script>
 <div class="layout">
 <aside class="sidebar">
@@ -132,4 +132,4 @@ const sidebar=document.querySelector('.sidebar'),overlay=$('sidebarOverlay');fun
 <script id="vtg-dashboard-language">(function(){var s=document.getElementById('languageSelect');if(!s||!window.VTGLang)return;s.value=VTGLang.current();s.addEventListener('change',function(){VTGLang.set(s.value)});document.addEventListener('vtg:languagechange',function(){s.value=VTGLang.current()});})();</script>
 <script src="/vtg-workforce-live.js?v=20261130-wf-1" defer></script>
 <script src="/vtg-user-id.js?v=20261128-img-1" defer></script><script src="/vtg-profile-identity.js?v=20261130-profile-1"></script>
-<script src="/vtg-dashboard-sidebar-profile.js?v=20261130-sidebar-5" defer></script></body></html>
+<script src="/vtg-dashboard-sidebar-profile.js?v=20261130-sidebar-5" defer></script><script src="/vtg-dashboard-nav-fold.js?v=20261208-1" defer></script><script src="/vtg-pwa.js?v=20261208-1" defer></script></body></html>
