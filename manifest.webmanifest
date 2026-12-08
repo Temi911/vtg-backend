@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "VTG — The Private Trade House",
+  "short_name": "VTG",
+  "description": "Vintage Trade Global — connecting Africa, China and the world through intelligent trade.",
+  "start_url": "/frontend-v3.html?source=installed-app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#17191B",
+  "theme_color": "#a20d12",
+  "icons": [
+    {
+      "src": "/assets/vtg-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
