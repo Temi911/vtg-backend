@@ -34,6 +34,11 @@
  html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-name,
  html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-meta,
  html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-status{color:#f4f7fb!important}
+ /* Keep the two account identifiers unmistakable in dark mode. */
+ html[data-theme="dark"] body .sidebar .vtg-sidebar-member-card .vtg-smc-email{display:block!important;color:#fff!important;font-size:15px!important;font-weight:850!important;letter-spacing:.01em!important;line-height:1.5!important;opacity:1!important;text-shadow:0 1px 1px #0008!important}
+ html[data-theme="dark"] body .sidebar .vtg-sidebar-member-card .vtg-smc-role{display:inline-flex!important;align-self:center!important;align-items:center!important;justify-content:center!important;margin-top:2px!important;padding:5px 13px!important;border:1px solid #4778a8!important;border-radius:5px!important;background:#183b5d!important;color:#fff!important;font-size:13px!important;font-weight:900!important;letter-spacing:.12em!important;text-transform:uppercase!important;line-height:1.4!important;opacity:1!important}
+ html[data-theme="light"] body .sidebar .vtg-sidebar-member-card .vtg-smc-email{color:#111827!important;font-size:14px!important;font-weight:800!important}
+ html[data-theme="light"] body .sidebar .vtg-sidebar-member-card .vtg-smc-role{display:inline-flex!important;align-self:center!important;padding:5px 13px!important;border:1px solid #b8c9df!important;border-radius:5px!important;background:#eaf2fc!important;color:#123e70!important;font-size:12px!important;font-weight:900!important;letter-spacing:.1em!important;text-transform:uppercase!important}
  html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-photo,
  html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-fallback{background:#172b3b!important;color:#fff!important;border-color:#38536a!important}
  html[data-theme="light"] .vtg-sidebar-member-card .vtg-smc-name{color:#17191b!important}
@@ -57,7 +62,7 @@
    const card=document.createElement('section');card.className='vtg-sidebar-member-card';card.setAttribute('aria-label','Your profile');
    const photo=p.avatar_url?'<img class="vtg-smc-photo" src="'+esc(p.avatar_url)+'" alt="'+esc(name)+' profile picture">':'<div class="vtg-smc-fallback" aria-label="'+esc(name)+'">'+esc(initials(name))+'</div>';
    const userId=p.vtg_user_id||user.vtgUserId||'VTG ID pending';
-   card.innerHTML=photo+'<div class="vtg-smc-user-id">'+esc(userId)+'</div><div class="vtg-smc-name">'+esc(name)+'</div><div class="vtg-smc-meta">'+esc(email)+'</div><div class="vtg-smc-meta">'+esc(role)+'</div>'+(p.avatar_review_status==='pending'?'<div class="vtg-smc-status">Photo awaiting admin approval</div>':p.avatar_review_status==='rejected'?'<div class="vtg-smc-status">Last photo was not approved</div>':'');
+   card.innerHTML=photo+'<div class="vtg-smc-user-id">'+esc(userId)+'</div><div class="vtg-smc-name">'+esc(name)+'</div><div class="vtg-smc-meta vtg-smc-email">'+esc(email)+'</div><div class="vtg-smc-meta vtg-smc-role">'+esc(role)+'</div>'+(p.avatar_review_status==='pending'?'<div class="vtg-smc-status">Photo awaiting admin approval</div>':p.avatar_review_status==='rejected'?'<div class="vtg-smc-status">Last photo was not approved</div>':'');
    const existingAvatar=document.getElementById('avatar');
    const picture=card.querySelector('.vtg-smc-photo,.vtg-smc-fallback');
    if(existingAvatar){picture?.classList.add('is-editable');picture?.addEventListener('click',()=>existingAvatar.click());existingAvatar.setAttribute('aria-hidden','true');}
