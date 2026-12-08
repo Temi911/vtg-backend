@@ -1,0 +1,19 @@
+/* Consistent, user-controlled navigation groups across VTG workspaces. */
+.vtg-nav-fold-heading{
+  width:100%;min-height:38px;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:9px 10px;border:1px solid transparent;border-radius:9px;
+  background:transparent;color:var(--ink,var(--text,#334155));font:inherit;
+  font-size:11.5px;font-weight:850;letter-spacing:.12em;text-align:left;
+  text-transform:uppercase;cursor:pointer;transition:background .18s,color .18s,border-color .18s;
+}
+.vtg-nav-fold-heading:hover,.vtg-nav-fold-heading[aria-expanded="true"]{
+  background:color-mix(in srgb,var(--red,#1558D6) 10%,var(--surface,#fff));
+  border-color:color-mix(in srgb,var(--red,#1558D6) 25%,transparent);
+  color:var(--red,#1558D6);
+}
+.vtg-nav-fold-chevron{font-size:17px;line-height:1;transition:transform .18s ease}
+.vtg-nav-fold-heading[aria-expanded="true"] .vtg-nav-fold-chevron{transform:rotate(180deg)}
+.vtg-nav-fold-items[hidden]{display:none!important}
+.vtg-nav-fold-heading:focus-visible{outline:2px solid var(--red,#1558D6);outline-offset:2px}
+html[data-theme="dark"] .vtg-nav-fold-heading{color:var(--ink,#eef3fb)}
+html[data-theme="dark"] .vtg-nav-fold-heading:hover,html[data-theme="dark"] .vtg-nav-fold-heading[aria-expanded="true"]{background:color-mix(in srgb,var(--red,#5A9BFF) 18%,var(--surface,#141b23));color:#fff}
