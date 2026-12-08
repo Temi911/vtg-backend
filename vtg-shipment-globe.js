@@ -156,7 +156,7 @@ async function init(){
  list.querySelectorAll('[data-route]').forEach(b=>b.addEventListener('click',()=>focus(+b.dataset.route)));
 const loadShared=(src,flag)=>window[flag]?Promise.resolve():new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=()=>window[flag]?res():rej(Error(flag));t.onerror=()=>rej(Error(flag));document.head.appendChild(t)});
  const loadSpace=()=>loadShared('/vtg-space.js?v=20261118-space-1','VTGSpace');
- const loadMapCore=()=>loadShared('/vtg-map-core.js?v=20261118-map-1','VTGMap');
+ const loadMapCore=()=>loadShared('/vtg-map-core.js?v=20261208-map-2','VTGMap');
  const initShipmentGlobe=()=>{
   const node=panel.querySelector('#vtgShipmentGlobe');
   const loadGlobe=()=>loadSpace().then(()=>window.VTGSpace.loadGlobe());
@@ -183,7 +183,7 @@ const loadShared=(src,flag)=>window[flag]?Promise.resolve():new Promise((res,rej
   const node=panel.querySelector('#vtgShipmentMap');map=window.L.map(node,{worldCopyJump:true,zoomControl:true,scrollWheelZoom:true,minZoom:2,maxZoom:18}).setView([17,38],2);
   window.VTGMap.basemap(window.L,map);
   routes.forEach((r,i)=>{const line=L.polyline(lanes[i].pts,{color:i===0?'#d3423e':'#607d8b',weight:i===0?3.5:2,opacity:i===0?1:.4,dashArray:'6 6'}).addTo(map);line.bindTooltip(esc(r.goods)+' · '+esc(r.status));line.on('click',()=>focus(i));mapRoutes.push(line);L.circleMarker([r.from.lat,r.from.lng],{radius:2.6,color:'#fff',weight:1,fillColor:'#e46b42',fillOpacity:1}).bindTooltip('Origin: '+esc(r.from.name)).on('click',()=>openPlace(r.from)).addTo(map);L.circleMarker([r.to.lat,r.to.lng],{radius:2.6,color:'#fff',weight:1,fillColor:'#078c91',fillOpacity:1}).bindTooltip('Destination: '+esc(r.to.name)).on('click',()=>openPlace(r.to)).addTo(map)});
-  if(routes.length)focus(0);else map.setView([17,38],2);if(liveVesselPosition)applyLiveVesselPosition(liveVesselPosition);setTimeout(()=>map.invalidateSize(),180);window.addEventListener('resize',()=>map&&map.invalidateSize(),{passive:true});document.querySelectorAll('[data-view="atlas"],[data-page="logistics"],[data-view="shipments"]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{if(map)map.invalidateSize();if(globe){const n=panel.querySelector('#vtgShipmentGlobe');globe.width(n.clientWidth||600).height(n.clientHeight||340)}},220)));
+  if(routes.length)focus(0);else map.setView([17,38],2);liveVesselPositions.forEach(position=>applyLiveVesselPosition(position));setTimeout(()=>map.invalidateSize(),180);window.addEventListener('resize',()=>map&&map.invalidateSize(),{passive:true});document.querySelectorAll('[data-view="atlas"],[data-page="logistics"],[data-view="shipments"]').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{if(map)map.invalidateSize();if(globe){const n=panel.querySelector('#vtgShipmentGlobe');globe.width(n.clientWidth||600).height(n.clientHeight||340)}},220)));
  }).catch(()=>{panel.querySelector('#vtgShipmentMap').innerHTML='<div style="padding:22px;color:#243746;font-size:12px">The map could not start. Shipment routes remain listed above.</div>'});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,150),{once:true});else setTimeout(init,150);
