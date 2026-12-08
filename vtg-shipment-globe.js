@@ -124,23 +124,26 @@ async function init(){
  }else sourceRecords=records(role);
  const routes=sourceRecords.map(r=>{const from=locate(r.origin),to=locate(r.destination);return from&&to&&from.name!==to.name?{...r,from,to}:null}).filter(Boolean);
  list.innerHTML=routes.length?routes.map((r,i)=>'<button type="button" class="saItem" data-route="'+i+'" aria-pressed="'+(i===0?'true':'false')+'"><b>'+esc(r.goods)+' · '+esc(r.ref)+'</b><small>'+esc(r.from.name)+' → '+esc(r.to.name)+'</small><small>Status: '+esc(r.status)+' · Select to focus both views</small>'+(r.carrier?'<small>Carrier: '+esc(r.carrier)+'</small>':'')+'</button>').join(''):'<div class="saEmpty"><strong>No specific route is available yet.</strong><br>Record a shipment with a recognised origin port/city, destination port/city and a movement status. Country-only entries and unrelated sample corridors are intentionally excluded.</div>';
- let map=null,mapRoutes=[],shipMarker=null,selected=-1,globe=null,liveVesselMarker=null,liveVesselPosition=null,globePoints=[];
+ let map=null,mapRoutes=[],selected=-1,globe=null,liveVesselMarkers=new Map(),liveVesselPositions=new Map(),globePoints=[];
  const shipIcon=()=>window.L.divIcon({className:'vtgShipMarker',html:'<div class="vtgShipFlip" style="width:22px;height:13px">'+SHIP_SVG+'</div>',iconSize:[22,13],iconAnchor:[11,7]});
  const lanes=routes.map(buildLane);const openPlace=pl=>{if(window.VTGPortGallery){try{window.VTGPortGallery.zoomOpen({name:pl.name,lat:pl.lat,lng:pl.lng},{globe,map});}catch(_){}}};let globeShips=[],leafShips=[],lastTick=0;
  function applyLiveVesselPosition(p){
   const lat=Number(p?.latitude),lng=Number(p?.longitude);
   if(!Number.isFinite(lat)||lat < -90||lat > 90||!Number.isFinite(lng)||lng < -180||lng > 180)return;
-  liveVesselPosition=p;
+  const key=String(p.vessel_id||p.provider||'ais-vessel');
+  liveVesselPositions.set(key,p);
+  const stamp=p.position_time?new Date(p.position_time).toLocaleString():'timestamp unavailable';
+  const title=p.vessel_name||('AIS vessel · '+(p.provider||'provider'));
   if(map&&window.L){
-   if(liveVesselMarker)map.removeLayer(liveVesselMarker);
-   liveVesselMarker=window.L.circleMarker([lat,lng],{radius:9,color:'#fff',weight:2,fillColor:'#b49a70',fillOpacity:1}).addTo(map);
-   const stamp=p.position_time?new Date(p.position_time).toLocaleString():'timestamp unavailable';
-   liveVesselMarker.bindPopup('<strong>Provider-reported AIS position</strong><br>'+esc(p.provider||'AIS')+'<br>'+esc(stamp)+'<br><small>This position does not prove a specific container is aboard.</small>');
+   const previous=liveVesselMarkers.get(key);if(previous)map.removeLayer(previous);
+   const marker=window.L.circleMarker([lat,lng],{radius:9,color:'#fff',weight:2,fillColor:'#b49a70',fillOpacity:1}).addTo(map);
+   marker.bindPopup('<strong>'+esc(title)+'</strong><br>Provider-reported AIS position<br>'+esc(p.provider||'AIS')+'<br>'+esc(stamp)+'<br><small>This position does not prove a specific container is aboard.</small>');
+   liveVesselMarkers.set(key,marker);
    if(selected<0)map.setView([lat,lng],Math.max(map.getZoom(),4));
   }
   if(globe&&typeof globe.pointsData==='function'){
-   const vesselPoint={name:'AIS position · '+(p.provider||'provider'),lat,lng,color:'#b49a70',routeIndex:null};
-   globe.pointsData([...globePoints,vesselPoint]);
+   const vesselPoints=[...liveVesselPositions.entries()].map(([id,pos])=>({name:(pos.vessel_name||'AIS vessel')+' · '+(pos.provider||'provider'),lat:Number(pos.latitude),lng:Number(pos.longitude),color:'#b49a70',routeIndex:null,vesselId:id}));
+   globe.pointsData([...globePoints,...vesselPoints]);
    globe.pointOfView({lat,lng,altitude:1.55},650);
   }
  }
@@ -149,21 +152,7 @@ async function init(){
   if(globe){const pts=lanes[i].pts,mid=pts[Math.floor(pts.length/2)];globe.pointOfView({lat:mid[0],lng:mid[1],altitude:routes[i].from.name&&lanes[i].total>60?2.1:1.5},650);if(typeof globe.pathStroke==='function')globe.pathStroke(d=>d.routeIndex===i?.75:.35);}
   if(map&&mapRoutes[i]){map.fitBounds(mapRoutes[i].getBounds().pad(.3),{maxZoom:6});mapRoutes.forEach((l,j)=>l.setStyle({weight:j===i?3.5:2,opacity:j===i?1:.4,color:j===i?'#d3423e':'#607d8b'}));}
  }
- /* one loop moves a small ship along every route's lane, from origin to destination, on both the map and the globe */
- function tickShips(now){
-  requestAnimationFrame(tickShips);
-  if(now-lastTick<45||document.hidden||!panel.offsetParent)return;lastTick=now;
-  const PERIOD=19000,TRAVEL=17000;
-  const prog=i=>Math.min(1,(((now+i*2300)%PERIOD))/TRAVEL);
-  if(map&&window.L&&!leafShips.length&&routes.length)leafShips=routes.map((r,i)=>{const m=window.L.marker([r.from.lat,r.from.lng],{icon:shipIcon(),interactive:false,keyboard:false,zIndexOffset:900}).addTo(map);return m;});
-  leafShips.forEach((m,i)=>{const p=laneAt(lanes[i],prog(i));m.setLatLng([p.lat,p.lng]);const el=m.getElement&&m.getElement();const f=el&&el.firstChild;if(f)f.style.transform=p.east?'none':'scaleX(-1)';});
-  if(globe&&typeof globe.htmlElementsData==='function'&&routes.length){
-   if(!globeShips.length)globeShips=routes.map((r,i)=>{const el=document.createElement('div');el.style.cssText='pointer-events:none;width:22px;height:13px;transform:translate(-50%,-50%)';el.innerHTML=SHIP_SVG;return {lat:r.from.lat,lng:r.from.lng,el,i};});
-   globeShips.forEach(g=>{const p=laneAt(lanes[g.i],prog(g.i));g.lat=p.lat;g.lng=p.lng;g.el.firstChild.style.transform=p.east?'none':'scaleX(-1)';});
-   globe.htmlElementsData(globeShips);
-  }
- }
- requestAnimationFrame(tickShips);
+ /* No simulated ship animation: only provider-reported AIS coordinates create vessel markers. */
  list.querySelectorAll('[data-route]').forEach(b=>b.addEventListener('click',()=>focus(+b.dataset.route)));
 const loadShared=(src,flag)=>window[flag]?Promise.resolve():new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=()=>window[flag]?res():rej(Error(flag));t.onerror=()=>rej(Error(flag));document.head.appendChild(t)});
  const loadSpace=()=>loadShared('/vtg-space.js?v=20261118-space-1','VTGSpace');
@@ -185,7 +174,7 @@ const loadShared=(src,flag)=>window[flag]?Promise.resolve():new Promise((res,rej
    globe.width(node.clientWidth||600).height(node.clientHeight||340).pointOfView({lat:15,lng:55,altitude:2.2},0);
    window.VTGSpace.attach(globe,node);
    const controls=globe.controls();if(controls){controls.autoRotate=true;controls.autoRotateSpeed=.25;controls.enableDamping=true}
-   if(liveVesselPosition)applyLiveVesselPosition(liveVesselPosition);
+   liveVesselPositions.forEach(position=>applyLiveVesselPosition(position));
    window.addEventListener('resize',()=>{if(globe)globe.width(node.clientWidth||600).height(node.clientHeight||340)},{passive:true});
   }).catch(()=>{node.innerHTML='<div style="height:100%;display:grid;place-items:center;padding:22px;color:#b5c4d2;text-align:center;font-size:12px">The 3D globe could not start. The matching geographic map below remains available.</div>'});
  };
