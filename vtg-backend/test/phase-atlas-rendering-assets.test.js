@@ -21,7 +21,7 @@ test('workspace Atlas uses a real interactive map and public map tiles without a
   const core = read('vtg-map-core.js');
   assert.match(core, /\/vendor\/leaflet\//);
   assert.match(core, /tile\.openstreetmap\.org/);
-  assert.doesNotMatch(core, /tile\.openstreetmap\.de/);
+  assert.match(core, /tile\.openstreetmap\.de/);
   assert.match(renderer, /classList\.contains\('open'\)\)open\(\)/);
   assert.doesNotMatch(renderer, /maplibre-gl|mapbox|tiles\.openfreemap|maps\.googleapis\.com/);
 });
