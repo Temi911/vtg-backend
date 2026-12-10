@@ -14,7 +14,7 @@ test('every map and globe loads the bundled libraries, never unpkg/jsdelivr firs
 });
 test('maps use the shared keyless basemap chain and an always-on vector world',()=>{
   const c=read('vtg-map-core.js');
-  for(const p of ['tile.openstreetmap.org','basemaps.cartocdn.com','server.arcgisonline.com'])assert.ok(c.includes(p),p);
+  for(const p of ['tile.openstreetmap.org','basemaps.cartocdn.com','tile.openstreetmap.de'])assert.ok(c.includes(p),p);
   assert.ok(c.includes('/vendor/world-110m.geojson'));
   assert.ok(!/api[_ -]?key/i.test(c.replace(/never needed|No API keys are ever needed/g,'')),'no key requirement in map core');
   for(const f of ['trade-atlas.html','vtg-map-atlas-ui.js','vtg-buyer-atlas.js','vtg-shipment-globe.js'])assert.ok(read(f).includes('VTGMap'),f);
