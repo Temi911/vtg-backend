@@ -20,7 +20,7 @@ function clean(items){return (Array.isArray(items)?items:[]).map(x=>({
 async function persist(items){
  if(!client||!buyerId||!hydrated)return;
  const payload={buyer_id:buyerId,items:clean(items),updated_at:new Date().toISOString()};
- syncChain=syncChain.then(async()=>{
+ syncChain=syncChain.catch(()=>{}).then(async()=>{
   const {error}=await client.from('buyer_cart_states').upsert(payload,{onConflict:'buyer_id'});
   if(error)throw error;
  });
