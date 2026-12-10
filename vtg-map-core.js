@@ -3,7 +3,7 @@
  * No API keys are ever needed:
  *  - Leaflet is served from this site (/vendor/leaflet), with the public CDNs only as a backup.
  *  - Street tiles come from key-free public providers, tried in order:
- *      OpenStreetMap  ->  CARTO (OpenStreetMap data)  ->  Esri World Street Map
+ *      OpenStreetMap  ->  CARTO (OpenStreetMap data)  ->  OpenStreetMap DE
  *  - A built-in vector world map (Natural Earth, public domain) is always drawn underneath, so the map
  *    shows continents, borders and every VTG marker even when a network blocks all tile services.
  */
