@@ -88,7 +88,7 @@ Deno.serve(async (req: Request) => {
       subject, heading, body: message,
       highlight: approved && vtgUserId ? { label: "Your VTG User ID", value: vtgUserId } : undefined,
       ctaLabel: "Open VTG",
-      ctaUrl: (Deno.env.get("VTG_APP_URL") || "https://vtg-staging.vercel.app") + "/",
+      ctaUrl: (Deno.env.get("VTG_APP_URL") || "https://vtg-backended.vercel.app") + "/",
     });
     email = { ...delivery, status: delivery.sent ? "sent" : "not_sent" };
   } catch (error) {
