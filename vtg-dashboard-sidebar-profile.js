@@ -3,7 +3,7 @@
  'use strict';
  if(window.__vtgSidebarMemberCard)return;window.__vtgSidebarMemberCard=true;
  const css=`/* Keep profile and navigation styling aligned with the shared VTG dashboard stylesheet. */
- @media(min-width:791px){html body .sidebar,html body aside.side,html body .side{position:sticky!important;top:0!important;align-self:start!important;height:133.333vh!important;height:133.333dvh!important;min-height:133.333vh!important;max-height:133.333vh!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important}}
+ @media(min-width:791px){html body .sidebar,html body aside.side,html body .side{position:sticky!important;top:0!important;align-self:start!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;max-height:100vh!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important}}
  html body .sidebar,html body aside.side,html body .side{background:#fff!important;color:#202124!important;border-right:1px solid #d9dce1!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
  html body .sidebar :is(.brand strong,.profile strong,.sidebarBottom strong,.sidebar-bottom strong,.vtg-smc-name){color:#17191b!important;font-size:16px!important;font-weight:750!important}
  html body .sidebar :is(.brand small,.workspace-tag,.label,.navLabel,.navlabel,.nav-label,.sidebar-bottom p,.sidebar-bottom a,.profile small,.sidebarBottom p){color:#202124!important;font-size:14px!important;font-weight:650!important}
