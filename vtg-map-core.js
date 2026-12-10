@@ -100,7 +100,7 @@
         if(!state.tilesOk&&state.failed>=2&&state.layer===layer)useProvider(i+1);
       });
       state.layer=layer;
-      /* Some providers return an error tile (including API-key notices) instead of a network error.
+      /* Some providers return branded error tiles instead of a network error.
          Move on quickly if no genuine tile arrives; the local vector world remains underneath. */
       state.timer=setTimeout(function(){if(!state.tilesOk&&state.layer===layer)useProvider(i+1)},4500);
     }
