@@ -231,7 +231,7 @@ Deno.serve(async (req: Request) => {
           q.data.status + " and your overall verification status is " + nextStatus +
           ". Sign in to your VTG workspace to review any notes and next steps.",
         ctaLabel: "Review verification",
-        ctaUrl: (Deno.env.get("VTG_APP_URL") || "https://vtg-staging.vercel.app") + "/",
+        ctaUrl: (Deno.env.get("VTG_APP_URL") || "https://vtg-backended.vercel.app") + "/",
       });
       email = { ...delivery, status: delivery.sent ? "sent" : "not_sent" };
     } catch (error) {
