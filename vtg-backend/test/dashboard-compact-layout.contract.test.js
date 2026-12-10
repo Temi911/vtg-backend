@@ -22,7 +22,7 @@ test('all dashboards mount the shared top-sidebar profile identity with readable
  assert.ok(js.includes('vtg-smc-user-id'));
  assert.ok(js.includes('const userId=p.vtg_user_id||user.vtgUserId'));
  assert.ok(js.includes('width:100px;height:100px'));
- assert.ok(js.includes('font-size:13px;font-weight:850'));
+ assert.ok(js.includes('font-size:15px;font-weight:800'));
  assert.ok(js.includes('color:#000'));
  assert.ok(js.includes('height:100dvh!important'));
 });
