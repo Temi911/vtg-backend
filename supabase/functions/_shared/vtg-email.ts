@@ -20,7 +20,7 @@ export type VtgEmailInput = {
 export async function sendVtgEmail(input: VtgEmailInput) {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("VTG_EMAIL_FROM");
-  const appUrl = (Deno.env.get("VTG_APP_URL") || "https://vtg-staging.vercel.app").replace(/\/$/, "");
+  const appUrl = (Deno.env.get("VTG_APP_URL") || "https://vtg-backended.vercel.app").replace(/\/$/, "");
   if (!apiKey || !from) throw new Error("VTG email service is not configured. Set RESEND_API_KEY and VTG_EMAIL_FROM.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.to)) throw new Error("A valid recipient email is required.");
 
