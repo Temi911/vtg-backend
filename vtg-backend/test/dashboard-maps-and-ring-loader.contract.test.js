@@ -20,7 +20,7 @@ test('workspace guard shows the white full-logo loader with a circling red line,
 test('dashboard atlas shows only the user\'s own routes; the public atlas keeps every place',()=>{
  const d=read('vtg-shipment-globe.js');
  assert.doesNotMatch(d,/globePoints\(\)|addToLeaflet/,'dashboards must not draw the all-places layer');
- assert.match(d,/pathsData/);assert.match(d,/htmlElementsData/);
+ assert.match(d,/pathsData/);assert.match(d,/pointsData/);
  assert.match(d,/openPlace\(r\.from\)/);assert.match(d,/openPlace\(r\.to\)/);
  const a=read('vtg-buyer-atlas.js');
  assert.match(a,/buyer-dashboard\|supplier-dashboard\|bank-trade-os/);
