@@ -45,7 +45,7 @@ async function sendVerificationStatusEmail({ email, fullName, role, status, note
   }[status];
 
   if (!copy) return false;
-  const base = process.env.PUBLIC_APP_URL || 'https://vtg-staging.vercel.app';
+  const base = process.env.PUBLIC_APP_URL || 'https://vtg-backended.vercel.app';
   const next = status === 'verified' ? (role === 'supplier' ? '/supplier-dashboard.html' : role === 'bank' ? '/bank-trade-os.html' : role === 'agent' ? '/agent-dashboard.html' : role === 'admin' ? '/admin-dashboard.html' : '/buyer-dashboard.html') : '/verification.html';
   const note = notes ? String(notes) : '';
   try {
