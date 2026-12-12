@@ -46,7 +46,7 @@ export async function sendVtgEmail(input: VtgEmailInput) {
     body: JSON.stringify({
       sender: parseBrevoSender(from),
       to: [{ email: input.to }],
-      ...(input.replyTo && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(input.replyTo) ? { replyTo: { email: input.replyTo } } : {}),
+      ...(input.replyTo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.replyTo) ? { replyTo: { email: input.replyTo } } : {}),
       subject: input.subject,
       ...(input.tags?.length ? { tags: input.tags } : {}),
       htmlContent: html,
