@@ -6,13 +6,15 @@ const root=path.resolve(__dirname,'..','..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const dashboards=['buyer-dashboard.html','supplier-dashboard.html','workforce-dashboard.html','bank-trade-os.html','admin-dashboard.html'];
 
-test('all user dashboards preserve normal scale and use a full-height readable desktop sidebar',()=>{
+test('all user dashboards apply the requested 25% reduction and use a full-height readable desktop sidebar',()=>{
  const css=read('vtg-dashboard-compact.css');
- assert.ok(css.includes('zoom:1!important'));
+ assert.ok(css.includes('zoom:.75!important'));
+ assert.ok(css.includes('width:133.333333%!important'));
+ assert.ok(css.includes('min-height:133.333333vh!important'));
  assert.ok(css.includes('height:100dvh!important'));
  assert.ok(css.includes('top:0!important'));
  assert.ok(css.includes('font-size:14px!important'));
- assert.ok(!/zoom:\s*\.?(?:69|75|92|96)/.test(css),'dashboard scale must not be reduced');
+ assert.ok(!/zoom:\s*1!important/.test(css),'dashboard shell must retain the requested reduced scale');
  for(const file of dashboards)assert.ok(read(file).includes('vtg-dashboard-compact.css'),file+' missing shared sidebar layout');
 });
 test('all dashboards mount the shared top-sidebar profile identity with readable theme-aware user ID',()=>{
@@ -27,4 +29,14 @@ test('all dashboards mount the shared top-sidebar profile identity with readable
  assert.ok(js.includes('html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-user-id'));
  assert.ok(js.includes('color:#f4f7fb!important'));
  assert.ok(js.includes('height:100dvh!important'));
+});
+
+test('account actions appear in an expandable sidebar group with secure deactivation and deletion confirmations',()=>{
+ const js=read('vtg-dashboard-sidebar-profile.js');
+ assert.ok(js.includes('data-group="account"'));
+ assert.ok(js.includes('Deactivate account'));
+ assert.ok(js.includes('Delete account'));
+ assert.ok(js.includes("confirmation:'DEACTIVATE'"));
+ assert.ok(js.includes("confirmation:'DELETE'"));
+ for(const file of dashboards)assert.ok(read(file).includes('vtg-dashboard-sidebar-profile.js?v=20261212-account-nav-2'),file+' missing account navigation script refresh');
 });
