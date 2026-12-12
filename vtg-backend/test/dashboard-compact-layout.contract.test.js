@@ -23,6 +23,6 @@ test('all dashboards mount the shared top-sidebar profile identity with readable
  assert.ok(js.includes('const userId=p.vtg_user_id||user.vtgUserId'));
  assert.ok(js.includes('width:100px;height:100px'));
  assert.ok(js.includes('font-size:15px;font-weight:800'));
- assert.ok(js.includes('color:#000'));
+ assert.ok(js.includes('color:#17191b'));\n assert.ok(js.includes('html[data-theme=\\"dark\\"] .vtg-sidebar-member-card .vtg-smc-user-id'));\n assert.ok(js.includes('color:#f4f7fb!important'));
  assert.ok(js.includes('height:100dvh!important'));
 });
