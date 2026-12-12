@@ -7,13 +7,13 @@ const path = require('node:path');
 
 const readRoot = (file) => fs.readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
 
-test('shared Resend sender requires server-side credentials and validates recipients', () => {
+test('shared Brevo sender requires server-side credentials and validates recipients', () => {
   const email = readRoot('supabase/functions/_shared/vtg-email.ts');
-  assert.match(email, /Deno\.env\.get\("RESEND_API_KEY"\)/);
+  assert.match(email, /Deno\.env\.get\("BREVO_API_KEY"\)/);
   assert.match(email, /Deno\.env\.get\("VTG_EMAIL_FROM"\)/);
   assert.match(email, /valid recipient email is required/i);
   assert.match(email, /https:\/\/api\.resend\.com\/emails/);
-  assert.match(email, /Idempotency-Key/);
+  assert.match(email, /api-key/);
   assert.doesNotMatch(email, /re_[A-Za-z0-9]{20,}/);
 });
 
