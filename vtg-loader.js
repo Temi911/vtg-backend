@@ -9,7 +9,8 @@ function vSvg(full){
  const id='vtgv'+(++n);
  return '<svg translate="no" class="notranslate vtg-loader-v '+(full?'vtg-loader-full':'vtg-loader-mark')+'" viewBox="-20 -16 143 143" aria-hidden="true" focusable="false"><defs>'+PAT.replace('ID',id+'p')+'<clipPath id="'+id+'c"><path d="'+PATH+'"/></clipPath></defs>'
   +'<g clip-path="url(#'+id+'c)"><rect x="0" y="0" width="105" height="110" fill="url(#'+id+'p)"/></g><path d="'+PATH+'" fill="none" stroke="#b51a18" stroke-width="1.5"/>'
-  +'<path class="vtg-v-loading-stroke" d="'+PATH+'" fill="none" stroke="#f5c0a9" stroke-width="7" stroke-linecap="round" pathLength="100"/></svg>';
+  +'<g class="vtg-loader-orbit"><circle cx="51.5" cy="55.5" r="62" fill="none" stroke="#b51a18" stroke-width="1.5" opacity=".3"/><circle cx="51.5" cy="-6.5" r="4.5" fill="#b51a18" stroke="#f5c0a9" stroke-width="1.5"/></g></svg>';
+
 }
 function logoSvg(){return vSvg(true);}
 function inline(){return '<span class="vtg-loader-inline" data-vtg-loader role="status" aria-label="Loading">'+vSvg(false)+'</span>';}
