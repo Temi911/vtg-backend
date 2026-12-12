@@ -109,12 +109,10 @@
     }
    }
    if(String(role).toLowerCase()!=='admin'){
-    const deleteTrigger=document.createElement('button');deleteTrigger.type='button';deleteTrigger.className='vtg-account-delete-trigger';deleteTrigger.textContent='Request account deletion';deleteTrigger.setAttribute('aria-haspopup','dialog');card.appendChild(deleteTrigger);
     const dialog=document.createElement('dialog');dialog.className='vtg-account-delete-dialog';dialog.setAttribute('aria-labelledby','vtg-delete-title');
     dialog.innerHTML='<h2 id="vtg-delete-title">Request account deletion</h2><p>Submitting this request asks VTG to close your account. The team must first review outstanding orders, quotations, payments, shipments, compliance documents and records that may legally need to be retained. <strong>Your account will not be deleted immediately.</strong></p><label>Reason (optional)<textarea rows="3" maxlength="1000" name="reason" placeholder="Tell us why you would like to close your account"></textarea></label><label>Type DELETE to confirm<input name="confirmation" autocomplete="off" spellcheck="false" placeholder="DELETE"></label><div class="vtg-account-delete-status" role="status" aria-live="polite"></div><div class="vtg-delete-actions"><button type="button" class="vtg-delete-cancel">Cancel</button><button type="button" class="vtg-delete-confirm">Submit deletion request</button></div>';
     document.body.appendChild(dialog);
     const cancel=dialog.querySelector('.vtg-delete-cancel'),confirm=dialog.querySelector('.vtg-delete-confirm'),status=dialog.querySelector('.vtg-account-delete-status'),confirmation=dialog.querySelector('[name="confirmation"]'),reason=dialog.querySelector('[name="reason"]');
-    deleteTrigger.addEventListener('click',()=>{status.textContent='';confirmation.value='';reason.value='';dialog.showModal();});
     cancel.addEventListener('click',()=>dialog.close());
     confirm.addEventListener('click',async()=>{
      if(confirmation.value.trim()!=='DELETE'){status.textContent='Please type DELETE exactly to confirm.';confirmation.focus();return;}
@@ -140,8 +138,7 @@
      const accountToggle=group.querySelector('[data-group="account"]'),accountItems=group.querySelector('[data-items="account"]');
      accountToggle.addEventListener('click',()=>{const open=accountToggle.getAttribute('aria-expanded')!=='true';accountToggle.setAttribute('aria-expanded',String(open));accountItems.classList.toggle('closed',!open);});
      const deleteAction=group.querySelector('.vtg-delete-action');
-     const existingDeleteTrigger=card.querySelector('.vtg-account-delete-trigger');
-     if(existingDeleteTrigger){existingDeleteTrigger.remove();deleteAction.addEventListener('click',()=>existingDeleteTrigger.click());}
+     deleteAction.addEventListener('click',()=>{status.textContent='';confirmation.value='';reason.value='';dialog.showModal();});
      const deactivateDialog=document.createElement('dialog');deactivateDialog.className='vtg-account-delete-dialog';deactivateDialog.setAttribute('aria-labelledby','vtg-deactivate-title');
      deactivateDialog.innerHTML='<h2 id="vtg-deactivate-title">Deactivate your VTG account?</h2><p>Deactivation will immediately suspend sign-in and access to this account. Your trade history and records will be retained. You will need VTG support to restore access.</p><label>Type DEACTIVATE to confirm<input name="deactivate-confirmation" autocomplete="off" spellcheck="false" placeholder="DEACTIVATE"></label><p class="vtg-account-delete-status" role="status" aria-live="polite"></p><div class="vtg-delete-actions"><button type="button" class="vtg-delete-cancel">Cancel</button><button type="button" class="vtg-delete-confirm">Deactivate account</button></div>';
      document.body.appendChild(deactivateDialog);
