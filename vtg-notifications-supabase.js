@@ -49,5 +49,5 @@ buttons.forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopImmed
 panel.addEventListener('click',e=>{const r=e.target.closest('[data-vtg-notif-read]');if(r)markRead(r.dataset.vtgNotifRead,r);if(e.target.closest('[data-vtg-notif-refresh],[data-vtg-notif-retry]'))load();});
 document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!buttons.some(b=>b.contains(e.target))){panel.hidden=true;buttons.forEach(b=>b.setAttribute('aria-expanded','false'));}});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;buttons.forEach(b=>b.setAttribute('aria-expanded','false'));}});
-window.VTGNotifications={refresh:load,open:()=>{panel.hidden=false;load();}};\n// Also deliver queued notification emails when the authenticated dashboard loads, not only when the bell is opened.\nwindow.addEventListener('DOMContentLoaded',()=>{load();});
+window.VTGNotifications={refresh:load,open:()=>{panel.hidden=false;load();}};\nwindow.addEventListener('DOMContentLoaded',()=>{load();});\n// Also deliver queued notification emails when the authenticated dashboard loads, not only when the bell is opened.\nwindow.addEventListener('DOMContentLoaded',()=>{load();});
 })();
