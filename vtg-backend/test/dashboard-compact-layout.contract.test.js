@@ -15,7 +15,7 @@ test('all user dashboards preserve normal scale and use a full-height readable d
  assert.ok(!/zoom:\s*\.?(?:69|75|92|96)/.test(css),'dashboard scale must not be reduced');
  for(const file of dashboards)assert.ok(read(file).includes('vtg-dashboard-compact.css'),file+' missing shared sidebar layout');
 });
-test('all dashboards mount the shared top-sidebar profile identity with readable black user ID',()=>{
+test('all dashboards mount the shared top-sidebar profile identity with readable theme-aware user ID',()=>{
  for(const file of dashboards)assert.ok(read(file).includes('vtg-dashboard-sidebar-profile.js'),file+' missing sidebar identity');
  const js=read('vtg-dashboard-sidebar-profile.js');
  assert.ok(js.includes('avatar_review_status,vtg_user_id'));
@@ -23,6 +23,8 @@ test('all dashboards mount the shared top-sidebar profile identity with readable
  assert.ok(js.includes('const userId=p.vtg_user_id||user.vtgUserId'));
  assert.ok(js.includes('width:100px;height:100px'));
  assert.ok(js.includes('font-size:15px;font-weight:800'));
- assert.ok(js.includes('color:#17191b'));\n assert.ok(js.includes('html[data-theme=\\"dark\\"] .vtg-sidebar-member-card .vtg-smc-user-id'));\n assert.ok(js.includes('color:#f4f7fb!important'));
+ assert.ok(js.includes('color:#17191b'));
+ assert.ok(js.includes('html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-user-id'));
+ assert.ok(js.includes('color:#f4f7fb!important'));
  assert.ok(js.includes('height:100dvh!important'));
 });
