@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/vtg-shell.css?v=20261128-contrast-1">
 <link rel="stylesheet" href="/vtg-auth.css?v=20261128-contrast-1">
-<link rel="stylesheet" href="/vtg-type.css"><link rel="stylesheet" href="/vtg-loader.css?v=20261117-lang-1"><script src="/vtg-loader.js?v=20261117-lang-1" defer></script></head>
+<link rel="stylesheet" href="/vtg-type.css"><link rel="stylesheet" href="/vtg-loader.css?v=20261117-lang-1"><script src="/vtg-loader.js?v=20261117-lang-1" defer></script><link rel="stylesheet" href="/vtg-google-auth.css?v=20261212-google-1"><script src="/vtg-google-auth.js?v=20261212-google-1" defer></script></head>
 <body>
 <div id="vsHeader" data-active=""></div>
 <script src="/vtg-shell.js?v=20261130-profile-1"></script>
@@ -24,7 +24,7 @@
 <button type="button" data-role="supplier">Supplier</button>
 <button type="button" data-role="bank">Bank</button>
 </div>
-<form id="form" class="vtg-form">
+<div data-vtg-google data-role="auto" data-label="Continue with Google" data-note="Sign in or create your VTG account securely with your Google account."></div>\n<form id="form" class="vtg-form">
 <div><label for="email">Email address</label><div class="field"><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required></div></div>
 <div><label for="password">Password</label><div class="field"><input id="password" name="password" type="password" minlength="8" autocomplete="current-password" placeholder="Your password" required><button class="toggle" id="toggle" type="button" aria-label="Show password">Show</button></div></div>
 <div class="formMeta"><label class="remember" for="remember"><input id="remember" type="checkbox" name="remember"> Remember me</label><a class="forgot" id="accountHelpLink" href="/account-help.html?role=buyer">Need sign-in help?</a></div>
@@ -53,10 +53,10 @@ const safeNext=(allowedNextByRole[role]||[]).includes(nextPath)?nextPath:'';
 const signup=document.getElementById('signup'),msg=document.getElementById('msg'),accountHelpLink=document.getElementById('accountHelpLink');
 signup.href=({buyer:'/buyer-signup.html',supplier:'/supplier-signup.html',bank:'/bank-signup.html'})[role]||'/signup.html';
 function syncRole(){
- document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('active',x.dataset.role===role));
+ document.querySelectorAll('button[data-role]').forEach(x=>x.classList.toggle('active',x.dataset.role===role));
  if(accountHelpLink)accountHelpLink.href='/account-help.html?role='+encodeURIComponent(role);
 }
-document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('button[data-role]').forEach(b=>b.onclick=()=>{
  role=b.dataset.role;syncRole();
  signup.href=({buyer:'/buyer-signup.html',supplier:'/supplier-signup.html',bank:'/bank-signup.html'})[role]||'/signup.html';
  signup.textContent='Create account';msg.textContent='';
