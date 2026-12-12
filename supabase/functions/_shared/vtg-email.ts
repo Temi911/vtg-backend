@@ -36,6 +36,14 @@ export async function sendVtgEmail(input: VtgEmailInput) {
   const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
   const allowedCtaOrigins = [supabaseUrl].filter(Boolean).map((value) => { try { return new URL(value).origin; } catch { return ""; } }).filter(Boolean);
   const html = renderVtgEmail({ heading: input.heading, body: input.body, rich: input.rich, highlight: input.highlight, ctaLabel: input.ctaLabel, ctaUrl: input.ctaUrl, preheader: input.preheader, appUrl, allowedCtaOrigins });
+  const richText = input.rich ? [
+    input.rich.greeting,
+    input.rich.intro,
+    ...(input.rich.details?.length ? [input.rich.detailsTitle || "Details", ...input.rich.details.map(([label, value]) => label + ": " + value)] : []),
+    ...(input.rich.steps?.length ? [input.rich.stepsTitle || "Next steps", ...input.rich.steps.map((step, index) => (index + 1) + ". " + step)] : []),
+    input.rich.note,
+  ].filter(Boolean).join("\n\n") : "";
+  const textContent = [input.heading, input.body, richText, input.highlight?.value ? input.highlight.label + ": " + input.highlight.value : "", "Sign in to your VTG workspace: " + appUrl, input.preferenceUrl ? "Manage your VTG email preferences: " + input.preferenceUrl : ""].filter(Boolean).join("\n\n");
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: {
@@ -50,7 +58,7 @@ export async function sendVtgEmail(input: VtgEmailInput) {
       subject: input.subject,
       ...(input.tags?.length ? { tags: input.tags } : {}),
       htmlContent: html,
-      textContent: `${input.heading}\n\n${input.body}${input.highlight?.value ? `\n\n${input.highlight.label}: ${input.highlight.value}` : ""}\n\nSign in to your VTG workspace: ${appUrl}`,
+            textContent,
     }),
   });
   const result = await response.json().catch(() => ({}));
