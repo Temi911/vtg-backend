@@ -1,15 +1,12 @@
-/* VTG loader: the patterned V in the logo traces to indicate loading. */
+/* One VTG loading language: the patterned V stays still while a single dot orbits it. */
 .vtg-loader{position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
 .vtg-loader[hidden]{display:none}
 .vtg-loader-full{width:min(165px,39.6vw);height:auto;aspect-ratio:1;overflow:visible}
-.vtg-v-loading-stroke{stroke-dasharray:18 82;stroke-dashoffset:0;animation:vtgVTrace 1.15s linear infinite}
-.vtg-loader-link{margin-top:6px;color:#b51a18;font-weight:700;text-decoration:none}
-.vtg-loader-link[hidden]{display:none}
-.vtg-loader.is-error .vtg-v-loading-stroke{animation:none;stroke-dasharray:0 100}
-@keyframes vtgVTrace{to{stroke-dashoffset:-100}}
-/* small inline version used for "Loading…" placeholders anywhere on the site */
-.vtg-loader-inline{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;color:inherit}
-.vtg-loader-inline .vtg-loader-mark{width:28px;height:28px;overflow:visible}
-
-@media (prefers-reduced-motion:reduce){.vtg-v-loading-stroke{animation-duration:3.2s}}
-
+.vtg-loader-orbit{transform-box:view-box;transform-origin:51.5px 55.5px;animation:vtgOrbit 1.15s linear infinite}
+@keyframes vtgOrbit{to{transform:rotate(360deg)}}
+.vtg-loader-inline{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:0}
+.vtg-loader-inline .vtg-loader-mark{width:36px;height:36px;overflow:visible}
+.vtg-loader.is-error{position:static;min-height:100vh;background:#fff;display:flex;flex-direction:column;gap:12px;padding:32px;color:#17191b;text-align:center}
+.vtg-loader-message{max-width:560px;font:500 15px/1.7 Inter,Arial,sans-serif;color:#3f4852}
+.vtg-loader-message strong{display:block;font-size:20px;color:#17191b;margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){.vtg-loader-orbit{animation-duration:3.2s}}
