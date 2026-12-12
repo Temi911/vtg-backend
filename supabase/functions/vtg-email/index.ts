@@ -219,6 +219,10 @@ Deno.serve(async (req: Request) => {
       ctaLabel: "View your workspace",
       ctaUrl: (Deno.env.get("VTG_APP_URL") || "https://vtg-backended.vercel.app") + "/",
     });
+    if (result.sent) {
+      await admin.from("vtg_notifications").update({ email_sent_at: new Date().toISOString() })
+        .eq("id", item.id).eq("user_id", user.id).is("email_sent_at", null);
+    }
     return out({ ok: true, email: result });
   }
 
