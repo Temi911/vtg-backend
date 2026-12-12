@@ -27,7 +27,16 @@ async function session(){
 }
 async function load(){
  if(busy)return;busy=true;list.innerHTML='<div class="empty">Loading account notifications…</div>';
- try{await session();const {data,error}=await client.from('vtg_notifications').select('id,title,body,notification_type,entity_type,entity_id,read_at,created_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(50);if(error)throw error;items=data||[];render();setCount(items.filter(x=>!x.read_at).length);if(!channel)channel=client.channel('vtg-notifications-'+userId).on('postgres_changes',{event:'*',schema:'public',table:'vtg_notifications',filter:'user_id=eq.'+userId},load).subscribe();}
+ try{await session();const {data,error}=await client.from('vtg_notifications').select('id,title,body,notification_type,entity_type,entity_id,read_at,created_at,email_sent_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(50);if(error)throw error;items=data||[];render();setCount(items.filter(x=>!x.read_at).length);
+ // Deliver unsent transactional notifications through the authenticated Brevo email function.
+ // The function marks email_sent_at only after Brevo accepts the message; its event ledger prevents duplicates.
+ for(const item of items.filter(x=>!x.email_sent_at).slice(0,25)){
+   try{
+     const sent=await client.functions.invoke('vtg-email',{body:{event:'notification',notification_id:item.id}});
+     if(!sent.error&&sent.data?.email?.sent)item.email_sent_at=new Date().toISOString();
+   }catch(_){/* retry on next notification refresh or dashboard session */}
+ }
+ if(!channel)channel=client.channel('vtg-notifications-'+userId).on('postgres_changes',{event:'*',schema:'public',table:'vtg_notifications',filter:'user_id=eq.'+userId},load).subscribe();}
  catch(e){list.innerHTML='<div class="empty">'+esc(e.message||'Notifications could not be loaded.')+' <button class="btn" type="button" data-vtg-notif-retry>Try again</button></div>';}
  finally{busy=false;}
 }
@@ -40,5 +49,5 @@ buttons.forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopImmed
 panel.addEventListener('click',e=>{const r=e.target.closest('[data-vtg-notif-read]');if(r)markRead(r.dataset.vtgNotifRead,r);if(e.target.closest('[data-vtg-notif-refresh],[data-vtg-notif-retry]'))load();});
 document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!buttons.some(b=>b.contains(e.target))){panel.hidden=true;buttons.forEach(b=>b.setAttribute('aria-expanded','false'));}});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;buttons.forEach(b=>b.setAttribute('aria-expanded','false'));}});
-window.VTGNotifications={refresh:load,open:()=>{panel.hidden=false;load();}};
+window.VTGNotifications={refresh:load,open:()=>{panel.hidden=false;load();}};\n// Also deliver queued notification emails when the authenticated dashboard loads, not only when the bell is opened.\nwindow.addEventListener('DOMContentLoaded',()=>{load();});
 })();
