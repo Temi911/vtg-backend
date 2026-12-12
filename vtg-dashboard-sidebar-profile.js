@@ -106,7 +106,7 @@
    // (its click handler opens the approved photo upload flow).
    const oldProfile=side.querySelector(':scope > .profile');if(oldProfile){oldProfile.style.display='none';oldProfile.setAttribute('aria-hidden','true');}
    if(String(role).toLowerCase()==='admin'){
-    const nav=side.querySelector(':scope > nav');
+    const nav=side.querySelector(':scope > nav,:scope > .nav,.sidebar nav,.side nav');
     if(nav){
      let group=nav.querySelector('[data-group="account"]')?.parentElement;
      if(!group){group=document.createElement('div');group.className='vtg-account-nav-group';nav.appendChild(group);}
@@ -139,19 +139,19 @@
       if(result.error)throw new Error(result.error.message||'Request could not be submitted.');
       const data=result.data||{};if(!data.ok)throw new Error(data.error||'Request could not be submitted.');
       status.textContent=data.message||'Your request has been received.';
-      confirm.textContent='Request submitted';deleteTrigger.disabled=true;deleteTrigger.textContent='Deletion request pending';
+      confirm.textContent='Request submitted';
       setTimeout(()=>dialog.close(),2600);
      }catch(error){status.textContent=error.message||'Unable to submit your request. Please try again.';confirm.disabled=false;}
     });
    }
    // Place account controls in the expandable left navigation, not inside the profile card.
    if(String(role).toLowerCase()!=='admin'){
-    const nav=side.querySelector(':scope > nav,:scope > .nav');
-    if(nav&&!nav.querySelector('[data-group="account"]')){
+    const nav=side.querySelector(':scope > nav,:scope > .nav,.sidebar nav,.side nav');
+    if(nav){
      const group=document.createElement('div');group.className='vtg-account-nav-group';
-     group.innerHTML='<button type="button" class="groupBtn vtg-account-group-toggle" data-group="account" aria-expanded="false"><span aria-hidden="true">⚙</span><span>Account Management</span><span class="chev" aria-hidden="true">⌄</span></button><div class="items closed" data-items="account"><button type="button" class="vtg-account-action vtg-deactivate-action">Deactivate account</button><button type="button" class="vtg-account-action vtg-delete-action">Delete account</button></div>';
+     group.innerHTML='<button type="button" class="groupBtn vtg-account-group-toggle" data-group="account-management" aria-expanded="false"><span aria-hidden="true">⚙</span><span>Account Management</span><span class="chev" aria-hidden="true">⌄</span></button><div class="items closed" data-items="account-management"><button type="button" class="vtg-account-action vtg-deactivate-action">Deactivate account</button><button type="button" class="vtg-account-action vtg-delete-action">Delete account</button></div>';
      nav.appendChild(group);
-     const accountToggle=group.querySelector('[data-group="account"]'),accountItems=group.querySelector('[data-items="account"]');
+     const accountToggle=group.querySelector('[data-group="account-management"]'),accountItems=group.querySelector('[data-items="account-management"]');
      accountToggle.addEventListener('click',()=>{const open=accountToggle.getAttribute('aria-expanded')!=='true';accountToggle.setAttribute('aria-expanded',String(open));accountItems.classList.toggle('closed',!open);});
      const deleteAction=group.querySelector('.vtg-delete-action');
      deleteAction.addEventListener('click',()=>{status.textContent='';confirmation.value='';reason.value='';dialog.showModal();});
