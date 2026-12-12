@@ -9,7 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/vtg-shell.css?v=20261128-contrast-1">
-<link rel="stylesheet" href="/vtg-auth.css?v=20261128-contrast-1">\n<link rel="stylesheet" href="/vtg-google-auth.css?v=20261212-signin-1">
+<link rel="stylesheet" href="/vtg-auth.css?v=20261128-contrast-1">
+<link rel="stylesheet" href="/vtg-google-auth.css?v=20261212-signin-2">
 <link rel="stylesheet" href="/vtg-type.css"><link rel="stylesheet" href="/vtg-loader.css?v=20261117-lang-1"><script src="/vtg-loader.js?v=20261117-lang-1" defer></script></head>
 <body>
 <div id="vsHeader" data-active=""></div>
@@ -24,6 +25,7 @@
 <button type="button" data-role="supplier">Supplier</button>
 <button type="button" data-role="bank">Bank</button>
 </div>
+<div data-vtg-google data-role="auto" data-label="Continue with Google" data-note="Sign in securely with the Google account linked to your VTG profile."></div>
 <form id="form" class="vtg-form">
 <div><label for="email">Email address</label><div class="field"><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required></div></div>
 <div><label for="password">Password</label><div class="field"><input id="password" name="password" type="password" minlength="8" autocomplete="current-password" placeholder="Your password" required><button class="toggle" id="toggle" type="button" aria-label="Show password">Show</button></div></div>
@@ -44,7 +46,8 @@
 </aside>
 </main>
 <div id="vsFooter"></div>
-<script src="/vtg-supabase-auth.js?v=20261115-uid-1"></script>\n<script src="/vtg-google-auth.js?v=20261212-signin-1" defer></script>
+<script src="/vtg-supabase-auth.js?v=20261115-uid-1"></script>
+<script src="/vtg-google-auth.js?v=20261212-signin-2" defer></script>
 <script>
 let role=['buyer','supplier','bank'].includes(new URLSearchParams(location.search).get('role'))?new URLSearchParams(location.search).get('role'):'buyer';
 const nextPath=new URLSearchParams(location.search).get('next');
