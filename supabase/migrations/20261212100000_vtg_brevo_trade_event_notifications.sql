@@ -1,4 +1,5 @@
 alter table public.vtg_notifications add column if not exists email_sent_at timestamptz;
+update public.vtg_notifications set email_sent_at=created_at where email_sent_at is null and created_at < now();
 create index if not exists vtg_notifications_email_pending_idx on public.vtg_notifications(created_at) where email_sent_at is null;
 create or replace function public.vtg_notify_parties(p_a uuid,p_b uuid,p_title text,p_body text,p_type text,p_entity text,p_id uuid)
 returns void language plpgsql security definer set search_path='' as $$
