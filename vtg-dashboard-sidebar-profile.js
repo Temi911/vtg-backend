@@ -60,6 +60,14 @@
  .vtg-account-delete-dialog .vtg-delete-confirm{background:#a4231b;color:#fff;border:1px solid #a4231b}
  .vtg-account-delete-dialog .vtg-delete-cancel{background:transparent;color:inherit;border:1px solid #9aa6b2}
  .vtg-account-delete-status{font:13px/1.6 Inter,system-ui,sans-serif;color:inherit;margin-top:8px;min-height:20px}
+ .vtg-account-nav-group{margin-top:4px}
+ .vtg-account-nav-group .vtg-account-action{display:flex;width:100%;align-items:center;text-align:left;border:0;border-radius:8px;background:transparent;color:inherit;padding:9px 10px 9px 28px;font:650 14px Inter,system-ui,sans-serif;cursor:pointer}
+ .vtg-account-nav-group .vtg-account-action:hover{background:#eef2f7;color:#1558d6}
+ .vtg-account-nav-group .vtg-delete-action{color:#a4231b}
+ html[data-theme="dark"] .vtg-account-nav-group .vtg-account-action:hover{background:#203448;color:#9dc7ff}
+ html[data-theme="dark"] .vtg-account-nav-group .vtg-delete-action{color:#ffb4aa}
+ .vtg-account-nav-group .vtg-account-group-toggle{width:100%}
+
 
  `;
 
@@ -121,7 +129,7 @@
      accountToggle.addEventListener('click',()=>{const open=accountToggle.getAttribute('aria-expanded')!=='true';accountToggle.setAttribute('aria-expanded',String(open));accountItems.classList.toggle('closed',!open);});
      const deleteAction=group.querySelector('.vtg-delete-action');
      const existingDeleteTrigger=card.querySelector('.vtg-account-delete-trigger');
-     if(existingDeleteTrigger){existingDeleteTrigger.remove();deleteAction.addEventListener('click',()=>{status.textContent='';confirmation.value='';reason.value='';dialog.showModal();});}
+     if(existingDeleteTrigger){existingDeleteTrigger.remove();deleteAction.addEventListener('click',()=>existingDeleteTrigger.click());}
      const deactivateDialog=document.createElement('dialog');deactivateDialog.className='vtg-account-delete-dialog';deactivateDialog.setAttribute('aria-labelledby','vtg-deactivate-title');
      deactivateDialog.innerHTML='<h2 id="vtg-deactivate-title">Deactivate your VTG account?</h2><p>Deactivation will immediately suspend sign-in and access to this account. Your trade history and records will be retained. You will need VTG support to restore access.</p><label>Type DEACTIVATE to confirm<input name="deactivate-confirmation" autocomplete="off" spellcheck="false" placeholder="DEACTIVATE"></label><p class="vtg-account-delete-status" role="status" aria-live="polite"></p><div class="vtg-delete-actions"><button type="button" class="vtg-delete-cancel">Cancel</button><button type="button" class="vtg-delete-confirm">Deactivate account</button></div>';
      document.body.appendChild(deactivateDialog);
