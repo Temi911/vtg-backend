@@ -12,6 +12,14 @@
  html body .sidebar :is(.groupBtn[aria-expanded="true"],.items a.active,.nav-btn.active,.navbtn.active,.navgroup a.active,.nav-link.active){color:#fff!important;background:#1558d6!important;border-radius:6px!important;font-weight:750!important}
  html body .sidebar svg{color:currentColor!important;stroke:currentColor!important;stroke-width:2.1!important}
  /* Pin the member identity at the top; scroll only the navigation/functions beneath it. */
+ @media(min-width:791px){
+  html body .sidebar,html body aside.side,html body .side{position:fixed!important;top:0!important;left:0!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;min-height:0!important}
+  html body .sidebar>.vtg-sidebar-member-card{flex:0 0 auto!important}
+  html body .sidebar>.vtg-sidebar-functions{display:block!important;flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-width:thin;scrollbar-gutter:stable}
+ }
+ @media(max-width:790px){
+  html body .sidebar>.vtg-sidebar-functions{display:block!important;overflow:visible!important;min-height:0!important}
+ }
  html body .sidebar{display:flex!important;flex-direction:column!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;overflow:hidden!important}
  html body .sidebar>.vtg-sidebar-member-card{position:relative!important;z-index:3!important;flex:0 0 auto!important;background:#fff!important}
  html body .sidebar>nav,html body .sidebar>.nav,html body .sidebar>div:has(>nav),html body .sidebar>div:has(>.nav){flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-gutter:stable}
@@ -105,6 +113,16 @@
    // Remove the former bottom identity block; keep its original avatar node alive
    // (its click handler opens the approved photo upload flow).
    const oldProfile=side.querySelector(':scope > .profile');if(oldProfile){oldProfile.style.display='none';oldProfile.setAttribute('aria-hidden','true');}
+   // Give the sidebar a true fixed identity area and one independently scrollable
+   // navigation/functions area. Dashboard sidebars render their groups as direct
+   // children rather than inside a nav element, so normalize that structure here.
+   let functions=side.querySelector(':scope > .vtg-sidebar-functions');
+   if(!functions){
+    functions=document.createElement('nav');functions.className='vtg-sidebar-functions';functions.setAttribute('aria-label','Dashboard functions');
+    const movable=Array.from(side.children).filter(node=>node!==card&&node!==brand&&node!==oldProfile&&!node.classList.contains('vtg-sidebar-functions'));
+    movable.forEach(node=>functions.appendChild(node));
+    side.appendChild(functions);
+   }
    if(String(role).toLowerCase()==='admin'){
     const nav=side.querySelector(':scope > nav,:scope > .nav,.sidebar nav,.side nav');
     if(nav){
