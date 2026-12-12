@@ -14,7 +14,9 @@
  /* Pin the member identity at the top; scroll only the navigation/functions beneath it. */
  html body .sidebar{display:flex!important;flex-direction:column!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;overflow:hidden!important}
  html body .sidebar>.vtg-sidebar-member-card{position:relative!important;z-index:3!important;flex:0 0 auto!important;background:#fff!important}
- html body .sidebar>nav{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-gutter:stable}
+ html body .sidebar>nav,html body .sidebar>.nav,html body .sidebar>div:has(>nav),html body .sidebar>div:has(>.nav){flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-gutter:stable}
+ html body .sidebar>div:has(>nav),html body .sidebar>div:has(>.nav){display:flex!important;flex-direction:column!important}
+ html body .sidebar>div:has(>nav)>nav,html body .sidebar>div:has(>.nav)>.nav{flex:0 0 auto!important}
  html[data-theme="dark"] body .sidebar>.vtg-sidebar-member-card{background:#091725!important}
  .vtg-account-nav-group{display:block!important;visibility:visible!important}
  .vtg-account-nav-group .vtg-account-action{min-height:38px}
