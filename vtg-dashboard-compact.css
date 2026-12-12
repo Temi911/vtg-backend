@@ -1,133 +1,79 @@
-/* VTG dashboard: apply the requested 25% reduction to the complete workspace. */
+/* VTG shared dashboard layout: fit the available viewport without browser zoom. */
+html,body{max-width:100%;overflow-x:hidden}
 html{font-size:16px!important}
-body{
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+*,*::before,*::after{box-sizing:border-box}
+html body .app,html body .layout{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ min-height:100vh;min-height:100dvh;box-sizing:border-box;
+}
+html body .app{grid-template-columns:minmax(220px,254px) minmax(0,1fr)}
+html body .app>.main,html body .layout>.main,html body .app>.content,
+html body .app :is(.main,.content,.main-content,.workspace,.dashboard-content),
+html body .layout :is(.main,.content,.main-content,.workspace,.dashboard-content){
+ min-width:0!important;max-width:100%!important;box-sizing:border-box!important
+}
+html body .app img,html body .layout img,html body .app video,
+html body .layout video,html body .app iframe,html body .layout iframe{max-width:100%}
+html body .app :is(table,.table-wrap,.table-responsive),
+html body .layout :is(table,.table-wrap,.table-responsive){max-width:100%}
+html body .app :is(.grid,.dashboard-grid,.stats-grid),
+html body .layout :is(.grid,.dashboard-grid,.stats-grid){
+ min-width:0;max-width:100%;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))
 }
 
-/* Scale the complete dashboard shell uniformly, including header, navigation, content, controls and typography. */
-html body .app,html body .layout{zoom:.75!important;width:133.333333%!important;max-width:133.333333%!important;min-height:133.333333vh!important;box-sizing:border-box!important}\nhtml,html body{max-width:100%!important;overflow-x:hidden!important}\nhtml body .app,html body .layout{overflow-x:clip!important}\nhtml body .app :is(.main,.content,.main-content,.workspace,.dashboard-content),html body .layout :is(.main,.content,.main-content,.workspace,.dashboard-content){min-width:0!important;max-width:100%!important;box-sizing:border-box!important}\nhtml body .app img,html body .layout img,html body .app video,html body .layout video,html body .app iframe,html body .layout iframe{max-width:100%!important}\nhtml body .app :is(table,.table-wrap,.table-responsive),html body .layout :is(table,.table-wrap,.table-responsive){max-width:100%!important}\nhtml body .app table,html body .layout table{width:100%!important;table-layout:auto!important}\nhtml body .app :is(.grid,.dashboard-grid,.stats-grid),html body .layout :is(.grid,.dashboard-grid,.stats-grid){min-width:0!important;max-width:100%!important;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))!important}
-html body .app>.sidebar,html body .layout>.sidebar{height:100vh!important;min-height:100vh!important;max-height:100vh!important}
-
-/* Keep the sidebar aligned to the full desktop viewport after scaling. */
+/* Full-height left rail. Identity stays visible; the navigation area scrolls independently. */
 @media(min-width:791px){
-  html body .sidebar,
-  html body aside.side,
-  html body .side{
-    position:sticky!important;
-    top:0!important;
-    align-self:start!important;
-    height:100vh!important;
-    height:100dvh!important;
-    min-height:100vh!important;
-    max-height:100vh!important;
-    box-sizing:border-box!important;
-    overflow-y:auto!important;
-    overflow-x:hidden!important;
-    overscroll-behavior:contain!important;
-    scrollbar-gutter:stable;
-  }
+ html body .sidebar,html body aside.side,html body .side{
+  position:sticky!important;top:0!important;align-self:start!important;
+  height:100vh!important;height:100dvh!important;
+  min-height:100vh!important;max-height:100vh!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;
+ }
+ html body .sidebar>.vtg-sidebar-member-card{flex:0 0 auto!important;position:relative!important}
+ html body .sidebar>nav,html body .sidebar>.nav,
+ html body .sidebar>div:has(>nav),html body .sidebar>div:has(>.nav),
+ html body aside.side>nav,html body aside.side>.nav,
+ html body .side>nav,html body .side>.nav{
+  flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
+  overflow-x:hidden!important;overscroll-behavior:contain!important;
+  scrollbar-width:thin;scrollbar-gutter:stable;
+ }
+ html body .sidebar>div:has(>nav),html body .sidebar>div:has(>.nav){display:flex;flex-direction:column}
+ html body .sidebar>div:has(>nav)>nav,html body .sidebar>div:has(>.nav)>.nav{flex:0 0 auto}
+ html body .sidebar>.sidebarBottom,html body .sidebar>.sidebar-bottom{flex:0 0 auto}
 }
 
-/* Premium, high-contrast VTG navigation. */
-html body .sidebar,
-html body aside.side,
-html body .side{
-  background:#fff!important;
-  color:#202124!important;
-  border-right:1px solid #d9dce1!important;
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
-  scrollbar-width:thin;
-}
-html body .sidebar :is(.brand strong,.profile strong,.sidebarBottom strong,.sidebar-bottom strong,.vtg-smc-name){
-  color:#17191b!important;
-  font-size:16px!important;
-  font-weight:750!important;
-}
-html body .sidebar :is(.brand small,.workspace-tag,.label,.navLabel,.navlabel,.nav-label,.sidebar-bottom p,.sidebar-bottom a,.profile small,.sidebarBottom p){
-  color:#202124!important;
-  font-size:14px!important;
-  font-weight:650!important;
-}
-html body .sidebar :is(.groupBtn,.navgroup-toggle,.nav button,.nav a,.nav-btn,.navbtn){
-  color:#202124!important;
-  font-size:16px!important;
-  font-weight:700!important;
-  line-height:1.4!important;
-  padding:10px 11px!important;
-}
-html body .sidebar :is(.items a,.navgroup a,.navitem,.nav-link){
-  color:#202124!important;
-  font-size:15px!important;
-  font-weight:600!important;
-  line-height:1.4!important;
-  padding:9px 9px!important;
-}
-html body .sidebar :is(.count,.nav-count,.navcount){
-  color:#202124!important;
-  background:#edf0f3!important;
-  font-size:13px!important;
-  font-weight:750!important;
-}
-html body .sidebar :is(.groupBtn:hover,.items a:hover,.nav-btn:hover,.navbtn:hover,.navgroup-toggle:hover){
-  color:#1558d6!important;
-}
-html body .sidebar :is(.groupBtn[aria-expanded="true"],.items a.active,.nav-btn.active,.navbtn.active,.navgroup a.active,.nav-link.active){
-  color:#fff!important;
-  background:#1558d6!important;
-  border-radius:6px!important;
-  font-weight:750!important;
-}
-html body .sidebar svg{
-  color:currentColor!important;
-  stroke:currentColor!important;
-  stroke-width:2.1!important;
-}
-html body .sidebar .vtg-sidebar-member-card{
-  color:#17191b!important;
-  gap:9px!important;
-  padding:14px 8px 13px!important;
-  margin:0 0 9px!important;
-  border-bottom:1px solid #d9dce1!important;
-}
-html body .sidebar .vtg-sidebar-member-card .vtg-smc-user-id{
-  color:#17191b!important;
-  font-size:15px!important;
-  font-weight:800!important;
-  line-height:1.35!important;
-}
-html body .sidebar .vtg-sidebar-member-card .vtg-smc-name{
-  color:#17191b!important;
-  font-size:16px!important;
-  font-weight:800!important;
-  line-height:1.4!important;
-}
-html body .sidebar .vtg-sidebar-member-card .vtg-smc-meta,
-html body .sidebar .vtg-sidebar-member-card .vtg-smc-status{
-  color:#202124!important;
-  font-size:14px!important;
-  font-weight:650!important;
-  line-height:1.45!important;
-}
-html body .sidebar .vtg-sidebar-member-card .vtg-smc-photo,
-html body .sidebar .vtg-sidebar-member-card .vtg-smc-fallback{
-  width:100px!important;
-  height:100px!important;
-  flex-basis:100px!important;
-}
-html body .sidebar .workspace-tag{
-  background:#f0f2f4!important;
-  border-color:#d9dce1!important;
-}
-html body .sidebar :is(.groupBtn,.nav-btn,.navbtn,.navgroup-toggle,.items a):focus-visible{
-  outline:2px solid #1558d6!important;
-  outline-offset:2px!important;
+/* Preserve the original mobile drawer behaviour, with its own vertical scroll. */
+@media(max-width:790px){
+ html body .sidebar,html body aside.side,html body .side{
+  max-height:100vh!important;max-height:100dvh!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  scrollbar-width:thin;overscroll-behavior:contain;
+ }
+ html body .sidebar>nav,html body .sidebar>.nav{min-height:0}
 }
 
-/* The same 25% reduction applies on mobile; preserve the existing drawer interaction. */
-@media(max-width:760px){
-  html{font-size:16px!important}
-  html body .sidebar{
-    max-height:none!important;
-    scrollbar-width:thin;
-  }
+/* Consistent, high-contrast VTG navigation. */
+html body .sidebar,html body aside.side,html body .side{
+ background:#fff!important;color:#202124!important;border-right:1px solid #d9dce1!important;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+ scrollbar-width:thin
 }
+html body .sidebar :is(.brand strong,.profile strong,.sidebarBottom strong,.sidebar-bottom strong,.vtg-smc-name){color:#17191b!important;font-size:16px!important;font-weight:750!important}
+html body .sidebar :is(.brand small,.workspace-tag,.label,.navLabel,.navlabel,.nav-label,.sidebar-bottom p,.sidebar-bottom a,.profile small,.sidebarBottom p){color:#202124!important;font-size:14px!important;font-weight:650!important}
+html body .sidebar :is(.groupBtn,.navgroup-toggle,.nav button,.nav a,.nav-btn,.navbtn){color:#202124!important;font-size:16px!important;font-weight:700!important;line-height:1.4!important;padding:10px 11px!important}
+html body .sidebar :is(.items a,.navgroup a,.navitem,.nav-link){color:#202124!important;font-size:15px!important;font-weight:600!important;line-height:1.4!important;padding:9px 9px!important}
+html body .sidebar :is(.count,.nav-count,.navcount){color:#202124!important;background:#edf0f3!important;font-size:13px!important;font-weight:750!important}
+html body .sidebar :is(.groupBtn:hover,.items a:hover,.nav-btn:hover,.navbtn:hover,.navgroup-toggle:hover){color:#1558d6!important}
+html body .sidebar :is(.groupBtn[aria-expanded="true"],.items a.active,.nav-btn.active,.navbtn.active,.navgroup a.active,.nav-link.active){color:#fff!important;background:#1558d6!important;border-radius:6px!important;font-weight:750!important}
+html body .sidebar svg{color:currentColor!important;stroke:currentColor!important;stroke-width:2.1!important}
+html body .sidebar .vtg-sidebar-member-card{color:#17191b!important;gap:9px!important;padding:14px 8px 13px!important;margin:0 0 9px!important;border-bottom:1px solid #d9dce1!important}
+html body .sidebar .vtg-sidebar-member-card .vtg-smc-user-id{color:#17191b!important;font-size:15px!important;font-weight:800!important;line-height:1.35!important}
+html body .sidebar .vtg-sidebar-member-card .vtg-smc-name{color:#17191b!important;font-size:16px!important;font-weight:800!important;line-height:1.4!important}
+html body .sidebar .vtg-sidebar-member-card .vtg-smc-meta,html body .sidebar .vtg-sidebar-member-card .vtg-smc-status{color:#202124!important;font-size:14px!important;font-weight:650!important;line-height:1.45!important}
+html body .sidebar .vtg-sidebar-member-card .vtg-smc-photo,html body .sidebar .vtg-sidebar-member-card .vtg-smc-fallback{width:100px!important;height:100px!important;flex-basis:100px!important}
+html body .sidebar .workspace-tag{background:#f0f2f4!important;border-color:#d9dce1!important}
+html body .sidebar :is(.groupBtn,.nav-btn,.navbtn,.navgroup-toggle,.items a):focus-visible{outline:2px solid #1558d6!important;outline-offset:2px!important}
+@media(max-width:760px){html{font-size:16px!important}}
