@@ -1,12 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-
-function parseBrevoSender(value: string) {
-  const match = value.match(/^\s*(.*?)\s*<([^<>]+)>\s*$/);
-  if (match) return { name: match[1].replace(/^['"]|['"]$/g, '').trim() || 'VTG — The Private Trade House', email: match[2].trim() };
-  return { name: 'VTG — The Private Trade House', email: value.trim() };
-}
-
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sendVtgEmail } from "../_shared/vtg-email.ts";
 
 const pathways: Record<string, string> = {
   "Trade & Commercial": "Commercial partnership",
@@ -27,9 +21,6 @@ const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers });
 const clean = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "";
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (c) =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c
-);
 const reference = () => "VTG-P" + crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
 
 Deno.serve(async (req: Request) => {
@@ -113,38 +104,32 @@ Deno.serve(async (req: Request) => {
   }
 
   const to = Deno.env.get("PARTNERSHIP_TEAM_EMAIL") || Deno.env.get("CONTACT_TEAM_EMAIL") || "vintageafricatrade@gmail.com";
-  const from = Deno.env.get("VTG_EMAIL_FROM");
-  const brevoKey = Deno.env.get("BREVO_API_KEY");
   let emailStatus = "not_configured";
   let emailError: string | null = null;
-  if (from && brevoKey) {
-    const text = [
-      "VTG PARTNERSHIP PROPOSAL", "Reference: " + ref, "",
-      "Organization / company: " + organization, "Contact person: " + contact,
-      "Work email: " + email, "Phone: " + countryCode + " " + phoneNumber,
-      "Country / market: " + country, "Partnership pathway: " + pathway,
-      "Partnership type: " + type, "Markets supported: " + (markets || "Not specified"), "",
-      "What the organization can offer VTG:", offer, "",
-      "What they want VTG to provide / help build:", need, "",
-      "Additional context:", message || "None",
-    ].join("\n");
-    const html = "<!doctype html><html><body><h2>VTG Partnership Proposal</h2><p><b>Reference:</b> " + escapeHtml(ref) +
-      "</p><p><b>Organization:</b> " + escapeHtml(organization) + "</p><p><b>Contact:</b> " + escapeHtml(contact) +
-      " (" + escapeHtml(email) + ")</p><p><b>Phone:</b> " + escapeHtml(countryCode + " " + phoneNumber) +
-      "</p><p><b>Country:</b> " + escapeHtml(country) + "</p><p><b>Pathway:</b> " + escapeHtml(pathway) +
-      "</p><p><b>Markets:</b> " + escapeHtml(markets || "Not specified") + "</p><h3>Offer to VTG</h3><p>" +
-      escapeHtml(offer).replace(/\n/g, "<br>") + "</p><h3>Requested collaboration</h3><p>" +
-      escapeHtml(need).replace(/\n/g, "<br>") + "</p><h3>Additional context</h3><p>" +
-      escapeHtml(message || "None").replace(/\n/g, "<br>") + "</p></body></html>";
+  if (Deno.env.get("VTG_EMAIL_FROM") && Deno.env.get("BREVO_API_KEY")) {
     try {
-      const sent = await fetch("https://api.brevo.com/v3/smtp/email", {
-        method: "POST",
-        headers: { "api-key": brevoKey, "Content-Type": "application/json", "accept": "application/json" },
-        body: JSON.stringify({ sender: parseBrevoSender(from), to: [{ email: to }], replyTo: { email }, subject: "VTG Partnership Proposal | " + pathway + " | " + ref, textContent: text, htmlContent: html, tags: ["vtg-partnership"] }),
-        signal: AbortSignal.timeout(12000),
+      await sendVtgEmail({
+        to, replyTo: email, tags: ["vtg-partnership"],
+        subject: "New VTG partnership proposal | " + pathway + " | " + ref,
+        heading: "New partnership proposal received",
+        body: "A prospective partner has submitted a proposal through the VTG website. The submission has been saved securely. Review the details below and contact the proposer using the reply address provided.",
+        preheader: "Partnership proposal " + ref + " from " + organization,
+        rich: {
+          greeting: "Partnership team,",
+          intro: "Please review this submission and assess its commercial relevance, operational fit and proposed next steps. Use the reference below when updating the record.",
+          detailsTitle: "Submission details",
+          details: [
+            ["Reference", ref], ["Organisation", organization], ["Contact person", contact],
+            ["Email", email], ["Telephone", countryCode + " " + phoneNumber],
+            ["Country / market", country], ["Pathway", pathway], ["Partnership type", type],
+            ["Markets supported", markets || "Not specified"],
+            ["What the organisation offers VTG", offer],
+            ["Support or collaboration requested", need],
+            ["Additional context", message || "None"],
+          ],
+          note: "Internal notification: assess the proposal on its merits and verify claims independently before making commitments.",
+        },
       });
-      const result = await sent.json().catch(() => ({}));
-      if (!sent.ok) throw new Error(typeof result?.message === "string" ? result.message : "Brevo returned HTTP " + sent.status);
       emailStatus = "sent";
     } catch (error) {
       emailStatus = "failed";
