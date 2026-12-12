@@ -30,7 +30,7 @@ async function load(){
  try{await session();const {data,error}=await client.from('vtg_notifications').select('id,title,body,notification_type,entity_type,entity_id,read_at,created_at,email_sent_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(50);if(error)throw error;items=data||[];render();setCount(items.filter(x=>!x.read_at).length);
  // Deliver unsent transactional notifications through the authenticated Brevo email function.
  // The function marks email_sent_at only after Brevo accepts the message; its event ledger prevents duplicates.
- for(const item of items.filter(x=>!x.email_sent_at).slice(0,25)){
+ for(const item of items.filter(x=>!x.email_sent_at && x.notification_type!=='business_application_decision').slice(0,25)){
    try{
      const sent=await client.functions.invoke('vtg-email',{body:{event:'notification',notification_id:item.id}});
      if(!sent.error&&sent.data?.email?.sent)item.email_sent_at=new Date().toISOString();
