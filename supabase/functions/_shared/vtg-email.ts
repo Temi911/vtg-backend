@@ -15,6 +15,9 @@ export type VtgEmailInput = {
   idempotencyKey?: string;
   highlight?: { label: string; value: string };
   rich?: RichContent;
+  replyTo?: string;
+  tags?: string[];
+  preheader?: string;
 };
 
 export function parseBrevoSender(value: string) {
@@ -30,7 +33,7 @@ export async function sendVtgEmail(input: VtgEmailInput) {
   if (!apiKey || !from) throw new Error("VTG email service is not configured. Set BREVO_API_KEY and VTG_EMAIL_FROM.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.to)) throw new Error("A valid recipient email is required.");
 
-  const html = renderVtgEmail({ heading: input.heading, body: input.body, rich: input.rich, highlight: input.highlight, ctaLabel: input.ctaLabel, ctaUrl: input.ctaUrl, appUrl });
+  const html = renderVtgEmail({ heading: input.heading, body: input.body, rich: input.rich, highlight: input.highlight, ctaLabel: input.ctaLabel, ctaUrl: input.ctaUrl, preheader: input.preheader, appUrl });
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: {
@@ -41,7 +44,9 @@ export async function sendVtgEmail(input: VtgEmailInput) {
     body: JSON.stringify({
       sender: parseBrevoSender(from),
       to: [{ email: input.to }],
+      ...(input.replyTo && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(input.replyTo) ? { replyTo: { email: input.replyTo } } : {}),
       subject: input.subject,
+      ...(input.tags?.length ? { tags: input.tags } : {}),
       htmlContent: html,
       textContent: `${input.heading}\n\n${input.body}${input.highlight?.value ? `\n\n${input.highlight.label}: ${input.highlight.value}` : ""}\n\nSign in to your VTG workspace: ${appUrl}`,
     }),
