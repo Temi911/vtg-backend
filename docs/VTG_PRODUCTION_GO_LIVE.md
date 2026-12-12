@@ -82,7 +82,7 @@ vtg-notifications, vtg-trade-operations, vtg-verification, vtg-wallet, workforce
 |---|---|
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` (or `SUPABASE_PUBLISHABLE_KEY`), `SUPABASE_SERVICE_ROLE_KEY` | Normally injected by Supabase automatically. Never copy the service-role key into frontend code. |
 | `VTG_APP_URL` / `APP_SITE_URL` | Links inside emails (your live site URL). |
-| `RESEND_API_KEY`, `VTG_EMAIL_FROM` | Receipts, onboarding and notification emails. |
+| `BREVO_API_KEY`, `VTG_EMAIL_FROM` | Receipts, onboarding and notification emails. |
 | `VTG_AI_API_KEY` (+ optional `VTG_AI_MODEL`, `VTG_AI_BASE_URL`) or `GEMINI_API_KEY` | AI assistant. Gemini is also required for video analysis. Other supported providers: `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`/`VTG_OPENAI_API_KEY`. |
 | `TAVILY_API_KEY` | AI assistant live web search. |
 | Vizion / Tracking.one keys and path/header settings | Live container tracking (see `supabase/functions/vtg-live-tracking`). |
