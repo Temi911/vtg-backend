@@ -9,7 +9,7 @@ Deploy (`supabase functions deploy <name>`) and confirm each appears under Edge 
 - vtg-live-tracking        (shipment tracking panel)
 - vtg-market-intelligence  (intelligence page)
 
-Secrets to set (Edge Functions > Secrets): VTG_AI_API_KEY (and optionally VTG_AI_BASE_URL, VTG_AI_MODEL), RESEND_API_KEY, VTG_EMAIL_FROM, VTG_APP_URL. Never put these in frontend code.
+Secrets to set (Edge Functions > Secrets): VTG_AI_API_KEY (and optionally VTG_AI_BASE_URL, VTG_AI_MODEL), BREVO_API_KEY, VTG_EMAIL_FROM, VTG_APP_URL. Never put these in frontend code.
 
 ## 2. Tables that must exist
 Check in the SQL editor:
