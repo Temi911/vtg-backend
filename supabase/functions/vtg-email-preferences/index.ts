@@ -1,12 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-
-function parseBrevoSender(value: string) {
-  const match = value.match(/^\s*(.*?)\s*<([^<>]+)>\s*$/);
-  if (match) return { name: match[1].replace(/^['"]|['"]$/g, '').trim() || 'VTG — The Private Trade House', email: match[2].trim() };
-  return { name: 'VTG — The Private Trade House', email: value.trim() };
-}
-
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sendVtgEmail } from "../_shared/vtg-email.ts";
 
 const headers = {
   "Access-Control-Allow-Origin": "*",
@@ -20,7 +14,6 @@ const html = (body: string, status = 200) => new Response(body, {
   headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" },
 });
 const page = (title: string, message: string, form = "") => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><body style="margin:0;background:#f3efe6;color:#17191b;font:16px/1.6 Arial,sans-serif"><main style="max-width:560px;margin:8vh auto;padding:36px;background:#fff;border:1px solid #e5dfd3"><div style="height:4px;background:#702a30;margin:-36px -36px 28px"></div><p style="font-size:12px;letter-spacing:.18em;color:#702a30;font-weight:bold">VTG — THE PRIVATE TRADE HOUSE</p><h1 style="font: bold 30px Georgia,serif">${title}</h1><p>${message}</p>${form}<p style="font-size:12px;color:#6b7280;margin-top:28px">Essential account, security and transaction emails may still be sent.</p></main></body></html>`;
-const escapeHtml = (s: string) => s.replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c] ?? c));
 const hex = (bytes: Uint8Array) => [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
 async function hashToken(token: string) {
   return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token))));
@@ -58,24 +51,36 @@ async function issue(req: Request) {
   if (insertError) return json({ error: "Could not create a preference link." }, 500);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")?.replace(/\/$/, "");
-  const appUrl = (Deno.env.get("VTG_APP_URL") || "https://vtg-backended.vercel.app").replace(/\/$/, "");
-  const apiKey = Deno.env.get("BREVO_API_KEY");
-  const from = Deno.env.get("VTG_EMAIL_FROM");
-  if (!supabaseUrl || !apiKey || !from) {
+  if (!supabaseUrl || !Deno.env.get("BREVO_API_KEY") || !Deno.env.get("VTG_EMAIL_FROM")) {
     await admin.from("vtg_email_preference_tokens").delete().eq("token_hash", tokenHash);
     return json({ error: "Email delivery is not configured for preference links." }, 503);
   }
   const link = supabaseUrl + "/functions/v1/vtg-email-preferences/confirm?token=" + raw;
-  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": apiKey, "Content-Type": "application/json", "accept": "application/json" },
-    body: JSON.stringify({
-      sender: parseBrevoSender(from), to: [{ email: account.email }], subject: "Your VTG email preferences",
-      htmlContent: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#17191b"><div style="height:4px;background:#702a30"></div><p style="text-align:center;margin:24px 0"><a href="${escapeHtml(appUrl)}/"><img src="${escapeHtml(appUrl)}/assets/email/vtg-logo-email.png" width="230" alt="VTG — The Private Trade House" style="display:inline-block;max-width:100%;height:auto;border:0"></a></p><h1 style="font-family:Georgia,serif">Manage email preferences</h1><p>You requested a secure link to manage VTG trade and marketing updates. The link expires in seven days.</p><p><a href="${escapeHtml(link)}" style="display:inline-block;padding:13px 22px;background:#702a30;color:#fff;text-decoration:none">Review email preferences</a></p><p>If you did not request this email, you can ignore it. Your preferences will not change unless you confirm on the page.</p><p style="font-size:12px;color:#66717a">Essential account, security and transaction messages may still be sent.</p><div style="margin-top:26px;padding:20px;background:#17191b;text-align:center"><img src="${escapeHtml(appUrl)}/assets/email/vtg-logo-email-light.png" width="145" alt="VTG — The Private Trade House" style="height:auto;border:0"><p style="font-size:12px;color:#c6c0b6">Connecting Africa, China and the world through intelligent trade.</p></div></div>`,
-      textContent: "Manage your VTG email preferences using this secure link (expires in seven days): " + link + "\n\nYour preferences will not change unless you confirm on the page.",
-    }),
-  });
-  if (!response.ok) {
+  let response: { ok: boolean } = { ok: false };
+  try {
+    await sendVtgEmail({
+      to: account.email,
+      subject: "Your VTG email preferences — secure confirmation link",
+      heading: "Manage your email preferences",
+      body: "You requested a secure link to review your VTG trade and marketing email preferences. The link expires in seven days. Your preferences will not change unless you confirm on the secure page.",
+      preheader: "Your secure VTG email preference link is ready.",
+      ctaLabel: "Review email preferences",
+      ctaUrl: link,
+      tags: ["vtg-email-preferences"],
+      rich: {
+        greeting: "Hello,",
+        intro: "Use the secure button below to review or update your optional VTG trade and marketing communications. For your protection, this link can be used once and expires in seven days.",
+        detailsTitle: "Important information",
+        details: [
+          ["Link validity", "Seven days from the time this email was requested"],
+          ["Confirmation", "No preference changes occur until you confirm on the page"],
+          ["Essential messages", "Account, security and transaction emails remain enabled where required"],
+        ],
+        note: "If you did not request this email, you can safely ignore it. Do not forward this secure link to anyone.",
+      },
+    });
+    response = { ok: true };
+  } catch (error) {
     await admin.from("vtg_email_preference_tokens").delete().eq("token_hash", tokenHash);
     return json({ error: "We could not send the preference email. Please try again later." }, 502);
   }
