@@ -148,7 +148,7 @@ test('public partnership intake persists privately through the Supabase function
   assert.ok(route, 'missing partnership intake rewrite');
   assert.ok(route.destination.includes('functions/v1/vtg-partnerships'));
   const fn = readRoot('supabase/functions/vtg-partnerships/index.ts');
-  for (const fragment of ['vtg_partnership_proposals', 'SUPABASE_SERVICE_ROLE_KEY', 'RATE_LIMITED', 'crypto.subtle.digest', 'RESEND_API_KEY', 'website']) {
+  for (const fragment of ['vtg_partnership_proposals', 'SUPABASE_SERVICE_ROLE_KEY', 'RATE_LIMITED', 'crypto.subtle.digest', 'BREVO_API_KEY', 'website']) {
     assert.ok(fn.includes(fragment), 'missing partnership protection or persistence: ' + fragment);
   }
   const migration = readRoot('supabase/migrations/20261118094818_create_vtg_partnership_proposals.sql');
