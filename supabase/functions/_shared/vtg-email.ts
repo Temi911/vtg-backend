@@ -18,6 +18,7 @@ export type VtgEmailInput = {
   replyTo?: string;
   tags?: string[];
   preheader?: string;
+  preferenceUrl?: string;
 };
 
 export function parseBrevoSender(value: string) {
@@ -58,7 +59,7 @@ export async function sendVtgEmail(input: VtgEmailInput) {
       subject: input.subject,
       ...(input.tags?.length ? { tags: input.tags } : {}),
       htmlContent: html,
-            textContent,
+      textContent,
     }),
   });
   const result = await response.json().catch(() => ({}));
