@@ -45,6 +45,22 @@
  html[data-theme="light"] .vtg-sidebar-member-card .vtg-smc-meta,
  html[data-theme="light"] .vtg-sidebar-member-card .vtg-smc-user-id{color:#202124!important}
 
+ .vtg-account-delete-trigger{width:100%;max-width:250px;min-height:38px;border:1px solid #b42318;border-radius:7px;background:transparent;color:#b42318;font:700 13px Inter,system-ui,sans-serif;padding:8px 12px;cursor:pointer}
+ .vtg-account-delete-trigger:hover{background:#fff1f0}
+ html[data-theme="dark"] .vtg-account-delete-trigger{color:#ffb4aa;border-color:#a33b36}
+ .vtg-account-delete-dialog{width:min(520px,calc(100vw - 28px));border:1px solid #d9dce1;border-radius:14px;padding:22px;background:#fff;color:#17191b;box-shadow:0 24px 70px #0005}
+ html[data-theme="dark"] .vtg-account-delete-dialog{background:#101d2a;color:#f4f7fb;border-color:#38536a}
+ .vtg-account-delete-dialog::backdrop{background:#05080dbb}
+ .vtg-account-delete-dialog h2{font:800 20px Inter,system-ui,sans-serif;margin:0 0 10px}
+ .vtg-account-delete-dialog p{font:14px/1.7 Inter,system-ui,sans-serif;color:inherit}
+ .vtg-account-delete-dialog label{display:grid;gap:6px;margin:12px 0;font:700 13px Inter,system-ui,sans-serif}
+ .vtg-account-delete-dialog input,.vtg-account-delete-dialog textarea{width:100%;box-sizing:border-box;border:1px solid #9aa6b2;border-radius:8px;padding:10px;font:14px Inter,system-ui,sans-serif}
+ .vtg-account-delete-dialog .vtg-delete-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px}
+ .vtg-account-delete-dialog button{min-height:40px;border-radius:8px;padding:8px 13px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+ .vtg-account-delete-dialog .vtg-delete-confirm{background:#a4231b;color:#fff;border:1px solid #a4231b}
+ .vtg-account-delete-dialog .vtg-delete-cancel{background:transparent;color:inherit;border:1px solid #9aa6b2}
+ .vtg-account-delete-status{font:13px/1.6 Inter,system-ui,sans-serif;color:inherit;margin-top:8px;min-height:20px}
+
  `;
 
  const addStyle=()=>{if(document.getElementById('vtg-sidebar-member-card-style'))return;const s=document.createElement('style');s.id='vtg-sidebar-member-card-style';s.textContent=css;document.head.append(s)};
@@ -72,6 +88,28 @@
    // Remove the former bottom identity block; keep its original avatar node alive
    // (its click handler opens the approved photo upload flow).
    const oldProfile=side.querySelector(':scope > .profile');if(oldProfile){oldProfile.style.display='none';oldProfile.setAttribute('aria-hidden','true');}
+   if(String(role).toLowerCase()!=='admin'){
+    const deleteTrigger=document.createElement('button');deleteTrigger.type='button';deleteTrigger.className='vtg-account-delete-trigger';deleteTrigger.textContent='Request account deletion';deleteTrigger.setAttribute('aria-haspopup','dialog');card.appendChild(deleteTrigger);
+    const dialog=document.createElement('dialog');dialog.className='vtg-account-delete-dialog';dialog.setAttribute('aria-labelledby','vtg-delete-title');
+    dialog.innerHTML='<h2 id="vtg-delete-title">Request account deletion</h2><p>Submitting this request asks VTG to close your account. The team must first review outstanding orders, quotations, payments, shipments, compliance documents and records that may legally need to be retained. <strong>Your account will not be deleted immediately.</strong></p><label>Reason (optional)<textarea rows="3" maxlength="1000" name="reason" placeholder="Tell us why you would like to close your account"></textarea></label><label>Type DELETE to confirm<input name="confirmation" autocomplete="off" spellcheck="false" placeholder="DELETE"></label><div class="vtg-account-delete-status" role="status" aria-live="polite"></div><div class="vtg-delete-actions"><button type="button" class="vtg-delete-cancel">Cancel</button><button type="button" class="vtg-delete-confirm">Submit deletion request</button></div>';
+    document.body.appendChild(dialog);
+    const cancel=dialog.querySelector('.vtg-delete-cancel'),confirm=dialog.querySelector('.vtg-delete-confirm'),status=dialog.querySelector('.vtg-account-delete-status'),confirmation=dialog.querySelector('[name="confirmation"]'),reason=dialog.querySelector('[name="reason"]');
+    deleteTrigger.addEventListener('click',()=>{status.textContent='';confirmation.value='';reason.value='';dialog.showModal();});
+    cancel.addEventListener('click',()=>dialog.close());
+    confirm.addEventListener('click',async()=>{
+     if(confirmation.value.trim()!=='DELETE'){status.textContent='Please type DELETE exactly to confirm.';confirmation.focus();return;}
+     if(!auth.client?.functions?.invoke){status.textContent='Account services are unavailable. Please contact VTG support.';return;}
+     confirm.disabled=true;status.textContent='Submitting your request securely…';
+     try{
+      const result=await auth.client.functions.invoke('vtg-account-deletion',{body:{confirmation:'DELETE',reason:reason.value}});
+      if(result.error)throw new Error(result.error.message||'Request could not be submitted.');
+      const data=result.data||{};if(!data.ok)throw new Error(data.error||'Request could not be submitted.');
+      status.textContent=data.message||'Your request has been received.';
+      confirm.textContent='Request submitted';deleteTrigger.disabled=true;deleteTrigger.textContent='Deletion request pending';
+      setTimeout(()=>dialog.close(),2600);
+     }catch(error){status.textContent=error.message||'Unable to submit your request. Please try again.';confirm.disabled=false;}
+    });
+   }
    // The header is reserved for navigation and controls, not personal identifiers.
    document.querySelectorAll('.topbar .vtg-profile-identity,.topbar .vtg-buyer-header-profile,.topbar .vtg-uid,.vf-controls .vtg-uid').forEach(n=>n.remove());
   }catch(e){console.warn('VTG sidebar profile layout unavailable:',e)}
