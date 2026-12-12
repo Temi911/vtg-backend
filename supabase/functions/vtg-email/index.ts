@@ -20,11 +20,17 @@ type VtgEmailInput = {
   preferenceUrl?: string;
 };
 
+function parseBrevoSender(value: string) {
+  const match = value.match(/^\s*(.*?)\s*<([^<>]+)>\s*$/);
+  if (match) return { name: match[1].replace(/^['"]|['"]$/g, '').trim() || 'VTG — The Private Trade House', email: match[2].trim() };
+  return { name: 'VTG — The Private Trade House', email: value.trim() };
+}
+
 async function sendVtgEmail(input: VtgEmailInput) {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
+  const apiKey = Deno.env.get("BREVO_API_KEY");
   const from = Deno.env.get("VTG_EMAIL_FROM");
   const appUrl = (Deno.env.get("VTG_APP_URL") || "https://vtg-backended.vercel.app").replace(/\/$/, "");
-  if (!apiKey || !from) throw new Error("VTG email service is not configured. Set RESEND_API_KEY and VTG_EMAIL_FROM.");
+  if (!apiKey || !from) throw new Error("VTG email service is not configured. Set BREVO_API_KEY and VTG_EMAIL_FROM.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.to)) throw new Error("A valid recipient email is required.");
 
   const baseHtml = renderVtgEmail({ heading: input.heading, body: input.body, rich: input.rich, highlight: input.highlight, ctaLabel: input.ctaLabel, ctaUrl: input.ctaUrl, appUrl });
@@ -32,24 +38,24 @@ async function sendVtgEmail(input: VtgEmailInput) {
     ? `<div style="max-width:600px;margin:0 auto;padding:14px 24px 24px;text-align:center;font:12px/1.6 Arial,sans-serif;color:#68717d">You can <a href="${escapeHtml(input.preferenceUrl)}" style="color:#702a30;text-decoration:underline">manage your VTG email preferences</a> at any time. Essential account, security and transaction emails are unaffected.</div>`
     : "";
   const html = baseHtml.replace("</body>", preferenceFooter + "</body>");
-  const response = await fetch("https://api.resend.com/emails", {
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${apiKey}`,
+      "api-key": apiKey,
       "Content-Type": "application/json",
       ...(input.idempotencyKey ? { "Idempotency-Key": input.idempotencyKey } : {}),
     },
     body: JSON.stringify({
-      from,
-      to: [input.to],
+      sender: parseBrevoSender(from),
+      to: [{ email: input.to }],
       subject: input.subject,
-      html,
-      text: `${input.heading}\n\n${input.body}${input.highlight?.value ? `\n\n${input.highlight.label}: ${input.highlight.value}` : ""}\n\nSign in to your VTG workspace: ${appUrl}${input.preferenceUrl ? `\n\nManage your VTG email preferences: ${input.preferenceUrl}` : ""}`,
+      htmlContent: html,
+      textContent: `${input.heading}\n\n${input.body}${input.highlight?.value ? `\n\n${input.highlight.label}: ${input.highlight.value}` : ""}\n\nSign in to your VTG workspace: ${appUrl}${input.preferenceUrl ? `\n\nManage your VTG email preferences: ${input.preferenceUrl}` : ""}`,
     }),
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(typeof result?.message === "string" ? result.message : `Resend returned HTTP ${response.status}`);
-  return { id: typeof result?.id === "string" ? result.id : null };
+  if (!response.ok) throw new Error(typeof result?.message === "string" ? result.message : `Brevo returned HTTP ${response.status}`);
+  return { id: typeof result?.messageId === "string" ? result.messageId : null };
 }
 
 async function deliverTrackedEmail(
@@ -69,9 +75,9 @@ async function deliverTrackedEmail(
       return { sent: false, duplicate: false, suppressed: true, reason: "MARKETING_OPT_IN_REQUIRED" };
     }
   }
-  const existing = await db.from("vtg_email_deliveries").select("status,resend_message_id")
+  const existing = await db.from("vtg_email_deliveries").select("status,provider_message_id")
     .eq("event_key", input.eventKey).maybeSingle();
-  if (existing.data?.status === "sent") return { sent: true, duplicate: true, id: existing.data.resend_message_id };
+  if (existing.data?.status === "sent") return { sent: true, duplicate: true, id: existing.data.provider_message_id };
 
   const claim = await db.from("vtg_email_deliveries").upsert({
     user_id: input.userId || null,
@@ -86,7 +92,7 @@ async function deliverTrackedEmail(
   try {
     const sent = await sendVtgEmail(input);
     await db.from("vtg_email_deliveries").update({
-      status: "sent", resend_message_id: sent.id, sent_at: new Date().toISOString(), error_message: null,
+      status: "sent", provider_message_id: sent.id, sent_at: new Date().toISOString(), error_message: null,
     }).eq("event_key", input.eventKey);
     return { sent: true, duplicate: false, id: sent.id };
   } catch (error) {
@@ -168,10 +174,10 @@ Deno.serve(async (req: Request) => {
         if (vtgUserId) message += "\n\n" + userIdSentence(vtgUserId);
     }
     // Avoid minting extra preference tokens when this idempotent onboarding email was already delivered.
-    const priorDelivery = await admin.from("vtg_email_deliveries").select("status,resend_message_id")
+    const priorDelivery = await admin.from("vtg_email_deliveries").select("status,provider_message_id")
       .eq("event_key", eventKey).maybeSingle();
     if (priorDelivery.data?.status === "sent") {
-      return out({ ok: true, email: { sent: true, duplicate: true, id: priorDelivery.data.resend_message_id } });
+      return out({ ok: true, email: { sent: true, duplicate: true, id: priorDelivery.data.provider_message_id } });
     }
 
     // Issue a fresh Supabase token for the welcome email. The database stores only its SHA-256 hash.
