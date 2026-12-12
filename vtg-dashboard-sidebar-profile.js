@@ -110,6 +110,39 @@
      }catch(error){status.textContent=error.message||'Unable to submit your request. Please try again.';confirm.disabled=false;}
     });
    }
+   // Place account controls in the expandable left navigation, not inside the profile card.
+   if(String(role).toLowerCase()!=='admin'){
+    const nav=side.querySelector(':scope > nav,:scope > .nav');
+    if(nav&&!nav.querySelector('[data-group="account"]')){
+     const group=document.createElement('div');group.className='vtg-account-nav-group';
+     group.innerHTML='<button type="button" class="groupBtn vtg-account-group-toggle" data-group="account" aria-expanded="false"><span aria-hidden="true">⚙</span><span>Account</span><span class="chev" aria-hidden="true">⌄</span></button><div class="items closed" data-items="account"><button type="button" class="vtg-account-action vtg-deactivate-action">Deactivate account</button><button type="button" class="vtg-account-action vtg-delete-action">Delete account</button></div>';
+     nav.appendChild(group);
+     const accountToggle=group.querySelector('[data-group="account"]'),accountItems=group.querySelector('[data-items="account"]');
+     accountToggle.addEventListener('click',()=>{const open=accountToggle.getAttribute('aria-expanded')!=='true';accountToggle.setAttribute('aria-expanded',String(open));accountItems.classList.toggle('closed',!open);});
+     const deleteAction=group.querySelector('.vtg-delete-action');
+     const existingDeleteTrigger=card.querySelector('.vtg-account-delete-trigger');
+     if(existingDeleteTrigger){existingDeleteTrigger.remove();deleteAction.addEventListener('click',()=>{status.textContent='';confirmation.value='';reason.value='';dialog.showModal();});}
+     const deactivateDialog=document.createElement('dialog');deactivateDialog.className='vtg-account-delete-dialog';deactivateDialog.setAttribute('aria-labelledby','vtg-deactivate-title');
+     deactivateDialog.innerHTML='<h2 id="vtg-deactivate-title">Deactivate your VTG account?</h2><p>Deactivation will immediately suspend sign-in and access to this account. Your trade history and records will be retained. You will need VTG support to restore access.</p><label>Type DEACTIVATE to confirm<input name="deactivate-confirmation" autocomplete="off" spellcheck="false" placeholder="DEACTIVATE"></label><p class="vtg-account-delete-status" role="status" aria-live="polite"></p><div class="vtg-delete-actions"><button type="button" class="vtg-delete-cancel">Cancel</button><button type="button" class="vtg-delete-confirm">Deactivate account</button></div>';
+     document.body.appendChild(deactivateDialog);
+     const deactivateInput=deactivateDialog.querySelector('[name="deactivate-confirmation"]'),deactivateStatus=deactivateDialog.querySelector('.vtg-account-delete-status'),deactivateConfirm=deactivateDialog.querySelector('.vtg-delete-confirm');
+     group.querySelector('.vtg-deactivate-action').addEventListener('click',()=>{deactivateInput.value='';deactivateStatus.textContent='';deactivateDialog.showModal();});
+     deactivateDialog.querySelector('.vtg-delete-cancel').addEventListener('click',()=>deactivateDialog.close());
+     deactivateConfirm.addEventListener('click',async()=>{
+      if(deactivateInput.value.trim()!=='DEACTIVATE'){deactivateStatus.textContent='Please type DEACTIVATE exactly to confirm.';deactivateInput.focus();return;}
+      if(!auth.client?.functions?.invoke){deactivateStatus.textContent='Account services are unavailable. Please contact VTG support.';return;}
+      deactivateConfirm.disabled=true;deactivateStatus.textContent='Deactivating your account securely…';
+      try{
+       const result=await auth.client.functions.invoke('vtg-account-deactivation',{body:{confirmation:'DEACTIVATE'}});
+       if(result.error)throw new Error(result.error.message||'Your account could not be deactivated.');
+       const data=result.data||{};if(!data.ok)throw new Error(data.error||'Your account could not be deactivated.');
+       deactivateStatus.textContent=data.message||'Your account has been deactivated.';
+       await auth.client.auth.signOut({scope:'local'}).catch(()=>{});
+       setTimeout(()=>location.replace('/frontend-v3.html'),900);
+      }catch(error){deactivateStatus.textContent=error.message||'Unable to deactivate your account. Please try again.';deactivateConfirm.disabled=false;}
+     });
+    }
+   }
    // The header is reserved for navigation and controls, not personal identifiers.
    document.querySelectorAll('.topbar .vtg-profile-identity,.topbar .vtg-buyer-header-profile,.topbar .vtg-uid,.vf-controls .vtg-uid').forEach(n=>n.remove());
   }catch(e){console.warn('VTG sidebar profile layout unavailable:',e)}
