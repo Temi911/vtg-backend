@@ -12,7 +12,7 @@ test('shared Brevo sender requires server-side credentials and validates recipie
   assert.match(email, /Deno\.env\.get\("BREVO_API_KEY"\)/);
   assert.match(email, /Deno\.env\.get\("VTG_EMAIL_FROM"\)/);
   assert.match(email, /valid recipient email is required/i);
-  assert.match(email, /https:\/\/api\.resend\.com\/emails/);
+  assert.match(email, /https:\/\/api\.brevo\.com\/v3\/smtp\/email/);
   assert.match(email, /api-key/);
   assert.doesNotMatch(email, /re_[A-Za-z0-9]{20,}/);
 });
