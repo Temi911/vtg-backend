@@ -203,15 +203,10 @@
             const text = String((error && error.message) || '');
             throw new Error(/provider.*(not|disabled)|unsupported/i.test(text) ? notOn : text || 'Google sign-in could not start. Please try again.');
           }
-          // Ask Supabase first, so a switched-off provider shows a clear message instead of a raw JSON page.
-          try {
-            const probe = await fetch(data.url, { redirect: 'manual' });
-            if (probe.type !== 'opaqueredirect' && probe.status >= 400) {
-              let text = '';
-              try { text = JSON.stringify(await probe.clone().json()); } catch (_) {}
-              throw Object.assign(new Error(/provider.*(not|disabled)|unsupported/i.test(text) ? notOn : 'Google sign-in could not start (' + probe.status + '). Please try again or use your email and password.'), { vtgFinal: true });
-            }
-          } catch (e) { if (e && e.vtgFinal) throw e; /* network/CORS: just continue to Google */ }
+          // Do not probe the OAuth authorize URL with fetch: Supabase redirects are not
+          // reliably inspectable cross-origin and can produce false "provider disabled" errors.
+          // Let the browser follow the OAuth redirect; any real provider/configuration error
+          // is displayed on auth-callback.html.
           location.assign(data.url);
         },
         googleIntent() {
