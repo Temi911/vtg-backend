@@ -207,7 +207,7 @@ Deno.serve(async (req: Request) => {
 
   if (body.event === "notification" && typeof body.notification_id === "string") {
     const notification = await admin.from("vtg_notifications")
-      .select("id,title,body,created_at").eq("id", body.notification_id).eq("user_id", user.id).maybeSingle();
+      .select("id,title,body,created_at,email_sent_at").eq("id", body.notification_id).eq("user_id", user.id).maybeSingle();
     if (notification.error || !notification.data) return out({ error: "Notification not found." }, 404);
     const item = notification.data;
     const result = await deliverTrackedEmail(admin, {
