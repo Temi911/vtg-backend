@@ -34,6 +34,10 @@ function scan(root){
  if(!root||root.nodeType!==1)return;
  if(!root.children.length)upgrade(root);
  root.querySelectorAll('p,div,span,td,li,small,h3,h4,em').forEach(upgrade);
+ root.querySelectorAll('.spinner,.loading-spinner,.loading-indicator,.loading-dots,.loader-spinner,[data-loading-spinner],[aria-label="Loading"],[aria-label="Processing"]').forEach(el=>{
+  if(el.closest('.vtg-loader,.vtg-loader-inline,[data-vtg-loader]'))return;
+  el.outerHTML=inline();
+ });
 }
 function start(){
  scan(document.body);
