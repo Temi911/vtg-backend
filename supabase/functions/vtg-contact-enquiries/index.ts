@@ -1,4 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+function parseBrevoSender(value: string) {
+  const match = value.match(/^\s*(.*?)\s*<([^<>]+)>\s*$/);
+  if (match) return { name: match[1].replace(/^['"]|['"]$/g, '').trim() || 'VTG — The Private Trade House', email: match[2].trim() };
+  return { name: 'VTG — The Private Trade House', email: value.trim() };
+}
+
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -111,9 +118,9 @@ Deno.serve(async (req: Request) => {
   }
 
   const to = Deno.env.get("CONTACT_TEAM_EMAIL") || "vintageafricatrade@gmail.com";
-  const from = Deno.env.get("VTG_EMAIL_FROM"), resendKey = Deno.env.get("RESEND_API_KEY");
+  const from = Deno.env.get("VTG_EMAIL_FROM"), brevoKey = Deno.env.get("BREVO_API_KEY");
   let emailStatus = "not_configured", emailError: string | null = null;
-  if (from && resendKey) {
+  if (from && brevoKey) {
     const text = ["VTG CONTACT ENQUIRY","Reference: " + ref,"","Team: " + category,"Topic: " + topic,
       "Contact type: " + contactType,"Name: " + fullName,"Email: " + email,"Country: " + country,
       "Phone: " + callingCode + " " + phone,"Company: " + (company || "Not provided"),
@@ -126,14 +133,14 @@ Deno.serve(async (req: Request) => {
       escapeHtml(enquiryReference || "Not provided") + "</p><p><b>Subject:</b> " + escapeHtml(subject) +
       "</p><p>" + escapeHtml(message).replace(/\n/g, "<br>") + "</p></body></html>";
     try {
-      const sent = await fetch("https://api.resend.com/emails", {
+      const sent = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
-        headers: { Authorization: "Bearer " + resendKey, "Content-Type": "application/json", "Idempotency-Key": "vtg-contact-" + ref },
-        body: JSON.stringify({ from, to: [to], reply_to: email, subject: "VTG Enquiry | " + category + " | " + ref, text, html }),
+        headers: { "api-key": brevoKey, "Content-Type": "application/json", "accept": "application/json" },
+        body: JSON.stringify({ sender: parseBrevoSender(from), to: [{ email: to }], replyTo: { email }, subject: "VTG Enquiry | " + category + " | " + ref, textContent: text, htmlContent: html, tags: ["vtg-contact"] }),
         signal: AbortSignal.timeout(12000),
       });
       const result = await sent.json().catch(() => ({}));
-      if (!sent.ok) throw new Error(typeof result?.message === "string" ? result.message : "Email provider returned HTTP " + sent.status);
+      if (!sent.ok) throw new Error(typeof result?.message === "string" ? result.message : "Brevo returned HTTP " + sent.status);
       emailStatus = "sent";
     } catch (error) {
       emailStatus = "failed";
