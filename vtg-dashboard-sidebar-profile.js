@@ -100,7 +100,7 @@
     const nav=side.querySelector(':scope > nav,:scope > .nav');
     if(nav&&!nav.querySelector('[data-group="account"]')){
      const group=document.createElement('div');group.className='vtg-account-nav-group';
-     group.innerHTML='<button type="button" class="groupBtn vtg-account-group-toggle" data-group="account" aria-expanded="false"><span aria-hidden="true">⚙</span><span>Account</span><span class="chev" aria-hidden="true">⌄</span></button><div class="items closed" data-items="account"><button type="button" class="vtg-account-action">Deactivate account</button><button type="button" class="vtg-account-action vtg-delete-action">Delete account</button></div>';
+     group.innerHTML='<button type="button" class="groupBtn vtg-account-group-toggle" data-group="account" aria-expanded="false"><span aria-hidden="true">⚙</span><span>Account Management</span><span class="chev" aria-hidden="true">⌄</span></button><div class="items closed" data-items="account"><button type="button" class="vtg-account-action">Deactivate account</button><button type="button" class="vtg-account-action vtg-delete-action">Delete account</button></div>';
      nav.appendChild(group);
      const toggle=group.querySelector('[data-group="account"]'),items=group.querySelector('[data-items="account"]');
      toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));items.classList.toggle('closed',!open);});
@@ -133,7 +133,7 @@
     const nav=side.querySelector(':scope > nav,:scope > .nav');
     if(nav&&!nav.querySelector('[data-group="account"]')){
      const group=document.createElement('div');group.className='vtg-account-nav-group';
-     group.innerHTML='<button type="button" class="groupBtn vtg-account-group-toggle" data-group="account" aria-expanded="false"><span aria-hidden="true">⚙</span><span>Account</span><span class="chev" aria-hidden="true">⌄</span></button><div class="items closed" data-items="account"><button type="button" class="vtg-account-action vtg-deactivate-action">Deactivate account</button><button type="button" class="vtg-account-action vtg-delete-action">Delete account</button></div>';
+     group.innerHTML='<button type="button" class="groupBtn vtg-account-group-toggle" data-group="account" aria-expanded="false"><span aria-hidden="true">⚙</span><span>Account Management</span><span class="chev" aria-hidden="true">⌄</span></button><div class="items closed" data-items="account"><button type="button" class="vtg-account-action vtg-deactivate-action">Deactivate account</button><button type="button" class="vtg-account-action vtg-delete-action">Delete account</button></div>';
      nav.appendChild(group);
      const accountToggle=group.querySelector('[data-group="account"]'),accountItems=group.querySelector('[data-items="account"]');
      accountToggle.addEventListener('click',()=>{const open=accountToggle.getAttribute('aria-expanded')!=='true';accountToggle.setAttribute('aria-expanded',String(open));accountItems.classList.toggle('closed',!open);});
