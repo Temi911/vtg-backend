@@ -1,19 +1,15 @@
 /* VTG loader: the patterned V in the logo traces to indicate loading. */
-.vtg-loader{position:fixed;inset:0;z-index:2147483000;background:#fff;color:#2b2f36;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Manrope,system-ui,Arial,sans-serif;text-align:center;padding:24px}
+.vtg-loader{position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
 .vtg-loader[hidden]{display:none}
 .vtg-loader-full{width:min(165px,39.6vw);height:auto;aspect-ratio:1;overflow:visible}
 .vtg-v-loading-stroke{stroke-dasharray:18 82;stroke-dashoffset:0;animation:vtgVTrace 1.15s linear infinite}
-.vtg-loader-title{font-size:17px;font-weight:700;letter-spacing:.01em;margin:0}
-.vtg-loader-sub{font-size:14px;color:#5b6472;margin:-6px 0 0;max-width:340px;line-height:1.5}
 .vtg-loader-link{margin-top:6px;color:#b51a18;font-weight:700;text-decoration:none}
 .vtg-loader-link[hidden]{display:none}
 .vtg-loader.is-error .vtg-v-loading-stroke{animation:none;stroke-dasharray:0 100}
-.vtg-loader.is-error .vtg-loader-sub{color:#a3261f}
 @keyframes vtgVTrace{to{stroke-dashoffset:-100}}
 /* small inline version used for "Loading…" placeholders anywhere on the site */
-.vtg-loader-inline{display:inline-flex;align-items:center;gap:9px;vertical-align:middle;color:inherit}
+.vtg-loader-inline{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;color:inherit}
 .vtg-loader-inline .vtg-loader-mark{width:28px;height:28px;overflow:visible}
 
 @media (prefers-reduced-motion:reduce){.vtg-v-loading-stroke{animation-duration:3.2s}}
 
-.vtg-loader-v,.vtg-loader-inline .vtg-loader-v{direction:ltr;unicode-bidi:isolate}
