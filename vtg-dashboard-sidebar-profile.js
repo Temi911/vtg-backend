@@ -120,8 +120,6 @@
       const explain=()=>{const d=document.createElement('dialog');d.className='vtg-account-delete-dialog';d.innerHTML='<h2>Administrator account protection</h2><p>Administrator accounts cannot be deactivated or deleted from their own session. This protects platform ownership and prevents the administrator workspace from being left without an authorised owner. Arrange an ownership and access handover with VTG management first.</p><div class="vtg-delete-actions"><button type="button" class="vtg-delete-cancel">Close</button></div>';document.body.appendChild(d);d.querySelector('button').addEventListener('click',()=>d.close());d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();};
       deactivate.addEventListener('click',explain);remove.addEventListener('click',explain);
      }
-     const accountToggle=group.querySelector('[data-group="account"]');
-     if(accountToggle&&!accountToggle.dataset.vtgBound){accountToggle.dataset.vtgBound='1';accountToggle.addEventListener('click',()=>{const open=accountToggle.getAttribute('aria-expanded')!=='true';accountToggle.setAttribute('aria-expanded',String(open));items.classList.toggle('closed',!open);});}
     }
    }
    if(String(role).toLowerCase()!=='admin'){
