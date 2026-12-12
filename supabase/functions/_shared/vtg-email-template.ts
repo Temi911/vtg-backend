@@ -19,6 +19,7 @@ export type TemplateInput = {
   ctaUrl?: string;
   preheader?: string;
   appUrl: string;               // e.g. https://vtg.example.com (no trailing slash)
+  allowedCtaOrigins?: string[];
 };
 
 const RED = "#702A30", DEEP = "#4E1D22", INK = "#17191B", MUTED = "#5B6472", LINE = "#E8E2D8", PAPER = "#F4F1EA";
@@ -53,7 +54,13 @@ export function renderVtgEmail(input: TemplateInput): string {
     ? `${r.greeting ? `<p style="margin:0 0 14px;font:700 16px/1.5 ${SANS};color:${INK}">${esc(r.greeting)}</p>` : ""}${r.intro ? paragraphs(r.intro) : ""}${idCard}${r.details?.length ? detailsTable(r.detailsTitle, r.details) : ""}${r.steps?.length ? stepsList(r.stepsTitle, r.steps) : ""}${r.note ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px"><tr><td style="background:#FFF7E0;border-left:4px solid #FFB81C;border-radius:6px;padding:14px 16px;font:400 13px/1.6 ${SANS};color:#5A4A12">${esc(r.note)}</td></tr></table>` : ""}`
     : `${paragraphs(input.body)}${idCard}`;
 
-  const cta = input.ctaUrl && input.ctaLabel && input.ctaUrl.startsWith(app + "/")
+  let safeCta = false;
+  try {
+    const target = new URL(input.ctaUrl || "");
+    const allowed = [new URL(app).origin, ...(input.allowedCtaOrigins || [])];
+    safeCta = target.protocol === "https:" && allowed.includes(target.origin);
+  } catch { safeCta = false; }
+  const cta = input.ctaUrl && input.ctaLabel && safeCta
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:30px auto 4px"><tr><td align="center" bgcolor="${RED}" style="border-radius:8px"><a href="${esc(input.ctaUrl)}" style="display:inline-block;padding:15px 34px;font:700 15px/1 ${SANS};color:#ffffff;text-decoration:none;border-radius:8px;background:${RED}">${esc(input.ctaLabel)}</a></td></tr></table>`
     : "";
 
