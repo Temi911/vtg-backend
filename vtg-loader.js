@@ -10,22 +10,22 @@ function logoInner(id){
  return '<defs>'+PAT.replace('ID',id+'p')+'<clipPath id="'+id+'c"><path d="'+PATH+'"/></clipPath></defs>'
   +'<g clip-path="url(#'+id+'c)"><rect x="0" y="0" width="105" height="110" fill="url(#'+id+'p)"/></g>'
   +'<path d="'+PATH+'" fill="none" stroke="#b51a18" stroke-width="1"/>'
+  +'<path class="vtg-v-loading-stroke" d="'+PATH+'" fill="none" stroke="#f5c0a9" stroke-width="7" stroke-linecap="round" pathLength="100"/>'
   +'<g fill="#b51a18" font-family="Georgia,\'Times New Roman\',serif" font-weight="700"><text x="108" y="42" font-size="27" letter-spacing="8">INTAGE</text><text x="104" y="76" font-size="27" letter-spacing="1.8">TRADE GLOBAL</text></g>'
   +'<text x="109" y="98" fill="#b51a18" font-family="Arial,Helvetica,sans-serif" font-size="8.3" letter-spacing="4.7">AFRICA TRADE PLATFORM</text>';
 }
-/* Full logo with a thin red line that keeps circling it until the page has loaded. */
+/* Full logo: the patterned V itself traces continuously while the page loads. */
 function logoSvg(){
  const id='vtgl'+(++n);
  return '<svg translate="no" class="notranslate vtg-loader-v vtg-loader-full" viewBox="0 0 320 320" aria-hidden="true" focusable="false">'
-  +'<circle class="vtg-v-ring-track" cx="160" cy="160" r="150"/><circle class="vtg-v-ring" cx="160" cy="160" r="150" pathLength="100"/>'
   +'<svg x="50" y="129.7" width="220" height="60.5" viewBox="0 0 400 110" overflow="visible">'+logoInner(id)+'</svg></svg>';
 }
-/* Small version (V mark + circling line) for inline "Loading…" placeholders. */
+/* Small version: the V itself traces for inline "Loading…" placeholders. */
 function vSvg(){
  const id='vtgv'+(++n);
  return '<svg translate="no" class="notranslate vtg-loader-v vtg-loader-mark" viewBox="-20 -16 143 143" aria-hidden="true" focusable="false"><defs>'+PAT.replace('ID',id+'p')+'<clipPath id="'+id+'c"><path d="'+PATH+'"/></clipPath></defs>'
   +'<g clip-path="url(#'+id+'c)"><rect x="0" y="0" width="105" height="110" fill="url(#'+id+'p)"/></g><path d="'+PATH+'" fill="none" stroke="#b51a18" stroke-width="1.5"/>'
-  +'<circle class="vtg-v-ring-track" cx="51.5" cy="55.5" r="66"/><circle class="vtg-v-ring" cx="51.5" cy="55.5" r="66" pathLength="100"/></svg>';
+  +'<path class="vtg-v-loading-stroke" d="'+PATH+'" fill="none" stroke="#f5c0a9" stroke-width="7" stroke-linecap="round" pathLength="100"/></svg>';
 }
 function inline(text){return '<span class="vtg-loader-inline" data-vtg-loader role="status">'+vSvg()+'<span class="vtg-loader-text">'+esc(text)+'</span></span>';}
 let overlay=null;
