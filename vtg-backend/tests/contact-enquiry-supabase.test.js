@@ -29,7 +29,7 @@ test('contact enquiry storage is private and protected', () => {
   assert.match(migration, /enable row level security/i);
   assert.match(migration, /revoke all on table public\.vtg_contact_enquiries from public, anon, authenticated/i);
   assert.match(migration, /grant all on table public\.vtg_contact_enquiries to service_role/i);
-  for (const part of ['vtg_contact_enquiries','source_ip_hash','crypto.subtle.digest','RESEND_API_KEY','website','ADMIN_FORBIDDEN']) {
+  for (const part of ['vtg_contact_enquiries','source_ip_hash','crypto.subtle.digest','BREVO_API_KEY','website','ADMIN_FORBIDDEN']) {
     assert.ok(fn.includes(part), 'missing contact protection or persistence: ' + part);
   }
   assert.ok(fn.includes('account_environment'));
