@@ -7,7 +7,7 @@ const PATH='M7 10H31L51 76L72 10H96L65 101H39Z';
 const PAT='<pattern id="ID" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#a20d12"/><path d="M11 2L19 11L11 20L3 11Z" fill="none" stroke="#ef9a88" stroke-width="1.7"/><path d="M11 6L15 11L11 16L7 11Z" fill="none" stroke="#f5c0a9" stroke-width="1.1"/><circle cx="11" cy="11" r="1.5" fill="#f3b49f"/><path d="M1 1L5 5M17 17L21 21M21 1L17 5M5 17L1 21" stroke="#d95545" stroke-width="1"/></pattern>';
 function vSvg(full){
  const id='vtgv'+(++n);
- return '<svg translate="no" class="notranslate vtg-loader-v '+(full?'vtg-loader-full':'vtg-loader-mark')+'" viewBox="-20 -16 143 143" aria-hidden="true" focusable="false"><defs>'+PAT.replace('ID',id+'p')+'<clipPath id="'+id+'c"><path d="'+PATH+'"/></clipPath></defs>'
+ return '<svg translate="no" class="notranslate vtg-loader-v '+(full?'vtg-loader-full':'vtg-loader-mark')+'" viewBox="-22 -18 147 147" aria-hidden="true" focusable="false"><defs>'+PAT.replace('ID',id+'p')+'<clipPath id="'+id+'c"><path d="'+PATH+'"/></clipPath></defs>'
   +'<g clip-path="url(#'+id+'c)"><rect x="0" y="0" width="105" height="110" fill="url(#'+id+'p)"/></g><path d="'+PATH+'" fill="none" stroke="#b51a18" stroke-width="1.5"/>'
   +'<g class="vtg-loader-orbit"><circle cx="51.5" cy="55.5" r="62" fill="none" stroke="#b51a18" stroke-width="1.5" opacity=".3"/><circle cx="51.5" cy="-6.5" r="4.5" fill="#b51a18" stroke="#f5c0a9" stroke-width="1.5"/></g></svg>';
 
