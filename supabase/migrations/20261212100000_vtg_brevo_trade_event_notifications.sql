@@ -84,7 +84,7 @@ begin
  return new;
 end $$;
 drop trigger if exists vtg_new_rfq_admin_email_notification on public.buyer_trade_requests;
-create trigger vtg_new_rfq_admin_email_notification after insert on public.buyer_trade_requests for each row execute function public.vtg_notify_new_rfq_admin();
+create trigger vtg_new_rfq_admin_email_notification after insert on public.buyer_trade_requests for each row execute function public.vtg_notify_new_rfq_admins();
 
 revoke all on function public.vtg_notify_trade_quote_event() from public,anon,authenticated;
 revoke all on function public.vtg_notify_order_event() from public,anon,authenticated;
