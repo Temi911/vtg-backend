@@ -1,4 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+function parseBrevoSender(value: string) {
+  const match = value.match(/^\s*(.*?)\s*<([^<>]+)>\s*$/);
+  if (match) return { name: match[1].replace(/^['"]|['"]$/g, '').trim() || 'VTG — The Private Trade House', email: match[2].trim() };
+  return { name: 'VTG — The Private Trade House', email: value.trim() };
+}
+
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const headers = {
@@ -51,20 +58,20 @@ async function issue(req: Request) {
   if (insertError) return json({ error: "Could not create a preference link." }, 500);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")?.replace(/\/$/, "");
-  const apiKey = Deno.env.get("RESEND_API_KEY");
+  const apiKey = Deno.env.get("BREVO_API_KEY");
   const from = Deno.env.get("VTG_EMAIL_FROM");
   if (!supabaseUrl || !apiKey || !from) {
     await admin.from("vtg_email_preference_tokens").delete().eq("token_hash", tokenHash);
     return json({ error: "Email delivery is not configured for preference links." }, 503);
   }
   const link = supabaseUrl + "/functions/v1/vtg-email-preferences/confirm?token=" + raw;
-  const response = await fetch("https://api.resend.com/emails", {
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
-    headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+    headers: { "api-key": apiKey, "Content-Type": "application/json", "accept": "application/json" },
     body: JSON.stringify({
-      from, to: [account.email], subject: "Your VTG email preferences",
-      html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#17191b"><div style="height:4px;background:#702a30"></div><h1 style="font-family:Georgia,serif">Manage email preferences</h1><p>You requested a secure link to manage VTG trade and marketing updates. The link expires in seven days.</p><p><a href="${escapeHtml(link)}" style="display:inline-block;padding:13px 22px;background:#702a30;color:#fff;text-decoration:none">Review email preferences</a></p><p>If you did not request this email, you can ignore it. Your preferences will not change unless you confirm on the page.</p><p style="font-size:12px;color:#66717a">Essential account, security and transaction messages may still be sent.</p></div>`,
-      text: "Manage your VTG email preferences using this secure link (expires in seven days): " + link + "\n\nYour preferences will not change unless you confirm on the page.",
+      sender: parseBrevoSender(from), to: [{ email: account.email }], subject: "Your VTG email preferences",
+      htmlContent: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#17191b"><div style="height:4px;background:#702a30"></div><h1 style="font-family:Georgia,serif">Manage email preferences</h1><p>You requested a secure link to manage VTG trade and marketing updates. The link expires in seven days.</p><p><a href="${escapeHtml(link)}" style="display:inline-block;padding:13px 22px;background:#702a30;color:#fff;text-decoration:none">Review email preferences</a></p><p>If you did not request this email, you can ignore it. Your preferences will not change unless you confirm on the page.</p><p style="font-size:12px;color:#66717a">Essential account, security and transaction messages may still be sent.</p></div>`,
+      textContent: "Manage your VTG email preferences using this secure link (expires in seven days): " + link + "\n\nYour preferences will not change unless you confirm on the page.",
     }),
   });
   if (!response.ok) {
