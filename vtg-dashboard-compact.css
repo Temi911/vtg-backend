@@ -5,8 +5,8 @@ body{
 }
 
 /* Scale the complete dashboard shell uniformly, including header, navigation, content, controls and typography. */
-html body .app,html body .layout{zoom:.75!important;width:133.333333%!important;min-height:133.333333vh!important}
-html body .app>.sidebar,html body .layout>.sidebar{height:133.333333vh!important;min-height:133.333333vh!important;max-height:133.333333vh!important}
+html body .app,html body .layout{zoom:.75!important;width:133.333333%!important;max-width:133.333333%!important;min-height:133.333333vh!important;box-sizing:border-box!important}\nhtml,html body{max-width:100%!important;overflow-x:hidden!important}\nhtml body .app,html body .layout{overflow-x:clip!important}\nhtml body .app :is(.main,.content,.main-content,.workspace,.dashboard-content),html body .layout :is(.main,.content,.main-content,.workspace,.dashboard-content){min-width:0!important;max-width:100%!important;box-sizing:border-box!important}\nhtml body .app img,html body .layout img,html body .app video,html body .layout video,html body .app iframe,html body .layout iframe{max-width:100%!important}\nhtml body .app :is(table,.table-wrap,.table-responsive),html body .layout :is(table,.table-wrap,.table-responsive){max-width:100%!important}\nhtml body .app table,html body .layout table{width:100%!important;table-layout:auto!important}\nhtml body .app :is(.grid,.dashboard-grid,.stats-grid),html body .layout :is(.grid,.dashboard-grid,.stats-grid){min-width:0!important;max-width:100%!important;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))!important}
+html body .app>.sidebar,html body .layout>.sidebar{height:100vh!important;min-height:100vh!important;max-height:100vh!important}
 
 /* Keep the sidebar aligned to the full desktop viewport after scaling. */
 @media(min-width:791px){
