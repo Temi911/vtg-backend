@@ -5,16 +5,24 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..','..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 
-test('workspace guard shows the white full-logo loader with a circling red line, not the black text screen',()=>{
+test('every VTG loading state uses only the patterned V with a single orbiting dot',()=>{
  const g=read('vtg-agreement-guard.js');
- assert.doesNotMatch(g,/Securing your VTG workspace/);
- assert.doesNotMatch(g,/#17191b/);
  assert.match(g,/background:#fff/);
- assert.match(g,/class="r"[^>]*pathLength="100"/);
- assert.match(g,/vtgGSpin/);assert.match(g,/TRADE GLOBAL/);assert.match(g,/AFRICA TRADE PLATFORM/);
+ assert.match(g,/class="orbit"/);
+ assert.match(g,/vtgGuardOrbit/);
+ assert.doesNotMatch(g,/TRADE GLOBAL|AFRICA TRADE PLATFORM|vtgGSpin/);
  const l=read('vtg-loader.js'),c=read('vtg-loader.css');
- assert.match(l,/vtg-v-ring/);assert.match(l,/TRADE GLOBAL/);assert.match(c,/@keyframes vtgSpin/);
+ assert.match(l,/vtg-loader-orbit/);
+ assert.match(l,/circle cx="51\.5" cy="-6\.5"/);
+ assert.doesNotMatch(l,/vtg-v-loading-stroke|TRADE GLOBAL|AFRICA TRADE PLATFORM/);
+ assert.match(c,/@keyframes vtgOrbit/);
+ assert.doesNotMatch(c,/vtgVTrace|vtg-v-loading-stroke/);
  assert.match(c,/prefers-reduced-motion/);
+ const auth=read('auth-callback.html'),payment=read('inspection-payment-callback.html');
+ assert.match(auth,/VTGLoader\.markup\(\)/);
+ assert.doesNotMatch(auth,/Confirming your account|Please wait while we securely/);
+ assert.match(payment,/VTGLoader\.inline\(\)/);
+ assert.doesNotMatch(payment,/⏳/);
 });
 
 test('dashboard atlas shows only the user\'s own routes; the public atlas keeps every place',()=>{
