@@ -131,6 +131,54 @@ Deno.serve(async (req: Request) => {
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
   if (!url || !anon || !service || !token) return out({ error: "Authentication required" }, 401);
 
+  const dispatchAdmin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  // Private server-to-server queue drain. The rotating token is stored hashed in the database;
+  // the plaintext is held only in Supabase Vault for the scheduled database job.
+  const internalBody = await req.clone().json().catch(() => ({}));
+  if (internalBody.event === "dispatch_pending") {
+    const authRow = await dispatchAdmin.from("vtg_email_dispatch_auth").select("token_hash").eq("id", true).maybeSingle();
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+    const tokenHash = [...new Uint8Array(digest)].map((value) => value.toString(16).padStart(2, "0")).join("");
+    if (!authRow.data?.token_hash || authRow.data.token_hash !== tokenHash) return out({ error: "Internal dispatch authentication failed." }, 401);
+    const body = internalBody;
+    const batch = await dispatchAdmin.from("vtg_notifications")
+      .select("id,user_id,title,body,created_at")
+      .is("email_sent_at", null)
+      .order("created_at", { ascending: true })
+      .limit(Math.min(Math.max(Number(body.limit) || 50, 1), 100));
+    if (batch.error) return out({ error: "Could not read pending notification queue." }, 500);
+    let sent = 0, failed = 0, skipped = 0;
+    for (const item of batch.data || []) {
+      try {
+        const account = await dispatchAdmin.auth.dispatchAdmin.getUserById(item.user_id);
+        const recipient = account.data?.user?.email;
+        if (account.error || !recipient || !account.data?.user?.email_confirmed_at) {
+          skipped++;
+          continue;
+        }
+        const result = await deliverTrackedEmail(dispatchAdmin, {
+          userId: item.user_id, to: recipient, eventType: "dashboard_notification",
+          eventKey: "notification:" + item.id, idempotencyKey: "vtg-notification-" + item.id,
+          subject: item.title || "A new VTG account update",
+          heading: item.title || "A new VTG account update",
+          body: item.body || "There is a new update in your VTG workspace.",
+          ctaLabel: "View your workspace",
+          ctaUrl: (Deno.env.get("VTG_APP_URL") || "https://vtg-backended.vercel.app") + "/",
+        });
+        if (result.sent) {
+          await dispatchAdmin.from("vtg_notifications").update({ email_sent_at: new Date().toISOString() })
+            .eq("id", item.id).is("email_sent_at", null);
+          sent++;
+        } else skipped++;
+      } catch (error) {
+        failed++;
+        console.error("VTG notification email failed", item.id, String((error as Error)?.message || error));
+      }
+    }
+    return out({ ok: true, scanned: (batch.data || []).length, sent, failed, skipped });
+  }
+  if (!anon) return out({ error: "Email service configuration is incomplete." }, 500);
+
   const userDb = createClient(url, anon, { global: { headers: { Authorization: "Bearer " + token } }, auth: { persistSession: false } });
   const identity = await userDb.auth.getUser(token);
   if (identity.error || !identity.data.user || !identity.data.user.email_confirmed_at) return out({ error: "A verified account is required." }, 401);
