@@ -58,6 +58,7 @@ async function issue(req: Request) {
   if (insertError) return json({ error: "Could not create a preference link." }, 500);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")?.replace(/\/$/, "");
+  const appUrl = (Deno.env.get("VTG_APP_URL") || "https://vtg-backended.vercel.app").replace(/\/$/, "");
   const apiKey = Deno.env.get("BREVO_API_KEY");
   const from = Deno.env.get("VTG_EMAIL_FROM");
   if (!supabaseUrl || !apiKey || !from) {
@@ -70,7 +71,7 @@ async function issue(req: Request) {
     headers: { "api-key": apiKey, "Content-Type": "application/json", "accept": "application/json" },
     body: JSON.stringify({
       sender: parseBrevoSender(from), to: [{ email: account.email }], subject: "Your VTG email preferences",
-      htmlContent: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#17191b"><div style="height:4px;background:#702a30"></div><h1 style="font-family:Georgia,serif">Manage email preferences</h1><p>You requested a secure link to manage VTG trade and marketing updates. The link expires in seven days.</p><p><a href="${escapeHtml(link)}" style="display:inline-block;padding:13px 22px;background:#702a30;color:#fff;text-decoration:none">Review email preferences</a></p><p>If you did not request this email, you can ignore it. Your preferences will not change unless you confirm on the page.</p><p style="font-size:12px;color:#66717a">Essential account, security and transaction messages may still be sent.</p></div>`,
+      htmlContent: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#17191b"><div style="height:4px;background:#702a30"></div><p style="text-align:center;margin:24px 0"><a href="${escapeHtml(appUrl)}/"><img src="${escapeHtml(appUrl)}/assets/email/vtg-logo-email.png" width="230" alt="VTG — The Private Trade House" style="display:inline-block;max-width:100%;height:auto;border:0"></a></p><h1 style="font-family:Georgia,serif">Manage email preferences</h1><p>You requested a secure link to manage VTG trade and marketing updates. The link expires in seven days.</p><p><a href="${escapeHtml(link)}" style="display:inline-block;padding:13px 22px;background:#702a30;color:#fff;text-decoration:none">Review email preferences</a></p><p>If you did not request this email, you can ignore it. Your preferences will not change unless you confirm on the page.</p><p style="font-size:12px;color:#66717a">Essential account, security and transaction messages may still be sent.</p><div style="margin-top:26px;padding:20px;background:#17191b;text-align:center"><img src="${escapeHtml(appUrl)}/assets/email/vtg-logo-email-light.png" width="145" alt="VTG — The Private Trade House" style="height:auto;border:0"><p style="font-size:12px;color:#c6c0b6">Connecting Africa, China and the world through intelligent trade.</p></div></div>`,
       textContent: "Manage your VTG email preferences using this secure link (expires in seven days): " + link + "\n\nYour preferences will not change unless you confirm on the page.",
     }),
   });
