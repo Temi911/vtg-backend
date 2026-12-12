@@ -10,7 +10,7 @@ test('all user dashboards apply the requested 25% reduction and use a full-heigh
  const css=read('vtg-dashboard-compact.css');
  assert.ok(css.includes('zoom:.75!important'));
  assert.ok(css.includes('width:133.333333%!important'));
- assert.ok(css.includes('min-height:133.333333vh!important'));
+ assert.ok(css.includes('max-width:100%!important;overflow-x:hidden!important'));\n assert.ok(css.includes('grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))!important'));
  assert.ok(css.includes('height:100dvh!important'));
  assert.ok(css.includes('top:0!important'));
  assert.ok(css.includes('font-size:14px!important'));
@@ -23,7 +23,7 @@ test('all dashboards mount the shared top-sidebar profile identity with readable
  assert.ok(js.includes('avatar_review_status,vtg_user_id'));
  assert.ok(js.includes('vtg-smc-user-id'));
  assert.ok(js.includes('const userId=p.vtg_user_id||user.vtgUserId'));
- assert.ok(js.includes('width:100px;height:100px'));
+ assert.ok(!js.includes('card.appendChild(deleteTrigger)'),'deletion action must not appear in the profile card');\n assert.ok(js.includes("deleteAction.addEventListener('click',()=>{status.textContent='';confirmation.value='';reason.value='';dialog.showModal();})"));\n assert.ok(js.includes('width:100px;height:100px'));
  assert.ok(js.includes('font-size:15px;font-weight:800'));
  assert.ok(js.includes('color:#17191b'));
  assert.ok(js.includes('html[data-theme="dark"] .vtg-sidebar-member-card .vtg-smc-user-id'));
