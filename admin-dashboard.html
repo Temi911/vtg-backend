@@ -163,6 +163,18 @@ html[data-theme="light"] .vtg-header-brand .logo-light{display:none!important}
 <div class="panel"><div class="panelHead"><div><h2>Marketplace products</h2></div></div><div class="tableWrap"><table><thead><tr><th>Review state</th><th>Count</th></tr></thead><tbody id="stProducts"></tbody></table></div></div>
 <div class="panel"><div class="panelHead"><div><h2>Verification documents</h2></div></div><div class="tableWrap"><table><thead><tr><th>State</th><th>Count</th></tr></thead><tbody id="stVerif"></tbody></table></div></div>
 <div class="panel"><div class="panelHead"><div><h2>Role requests</h2></div></div><div class="tableWrap"><table><thead><tr><th>State</th><th>Count</th></tr></thead><tbody id="stRoles"></tbody></table></div></div>
+<div class="panel" style="grid-column:1/-1" id="vtgEmailManagersPanel">
+<div class="panelHead"><div><h2>Transactional email routing</h2><p>Assign department managers. They receive operational alerts alongside the staff member assigned to each task.</p></div><button class="btn" type="button" id="vtgEmailManagersRefresh">Refresh</button></div>
+<div class="panelBody">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end">
+<label style="display:grid;gap:6px;font-weight:700">Department<select class="range" id="vtgEmailDepartment"><option value="staff">Staff &amp; Operations</option><option value="manager">Management</option><option value="agent">Trade Agents</option><option value="logistics">Logistics &amp; Clearing</option><option value="compliance">Verification &amp; Compliance</option><option value="support">Customer Support</option><option value="finance">Finance &amp; Commissions</option><option value="inspector">Inspection &amp; Quality</option><option value="marketing">Marketing &amp; Catalogue</option></select></label>
+<label style="display:grid;gap:6px;font-weight:700">Active staff member<select class="range" id="vtgEmailManagerMember"><option value="">Loading staff…</option></select></label>
+<button class="btn primary" type="button" id="vtgEmailManagerAdd">Assign department manager</button>
+</div>
+<p class="muted" id="vtgEmailManagerStatus" role="status" style="margin:12px 0 6px">Loading department routes…</p>
+<div class="tableWrap"><table style="min-width:540px"><thead><tr><th>Department</th><th>Manager</th><th>Email</th><th>Action</th></tr></thead><tbody id="vtgEmailManagerRows"><tr><td colspan="4" class="emptyHint">Loading…</td></tr></tbody></table></div>
+<p class="footerHint">Only active staff can be assigned. Customers do not receive internal department alerts. The administrator is included automatically for critical payment exceptions.</p>
+</div></div>
 <div class="panel quickCard"><h3>Brand &amp; appearance</h3><p>Choose the workspace theme and language in the top bar. These preferences affect this browser only.</p></div>
 </div>
 </section>
@@ -236,4 +248,62 @@ const initialLanguage=localStorage.getItem('vtg-language')||localStorage.getItem
 
 <script src="/vtg-workforce-admin.js?v=20261106-1"></script>
 <script src="/vtg-user-id.js?v=20261128-img-1" defer></script><script src="/vtg-admin-live.js?v=20261123-trust-1"></script><script src="/vtg-profile-photo-review.js?v=20261130-1"></script>
-<script>(function(){var r=document.documentElement;function m(){var s=document.querySelector('.sidebar');if(s&&matchMedia('(max-width:680px)').matches)r.style.setProperty('--adm-strip',Math.round(s.getBoundingClientRect().height)+'px');}addEventListener('resize',m);addEventListener('load',m);if(window.ResizeObserver){var s=document.querySelector('.sidebar');if(s)new ResizeObserver(m).observe(s);}m();})();</script><script src="/vtg-profile-identity.js?v=20261130-profile-1"></script><script src="/vtg-dashboard-sidebar-profile.js?v=20261212-account-nav-2" defer></script><script src="/vtg-dashboard-nav-fold.js?v=20261208-1" defer></script><script src="/vtg-pwa.js?v=20261208-1" defer></script></body></html>
+<script>(function(){var r=document.documentElement;function m(){var s=document.querySelector('.sidebar');if(s&&matchMedia('(max-width:680px)').matches)r.style.setProperty('--adm-strip',Math.round(s.getBoundingClientRect().height)+'px');}addEventListener('resize',m);addEventListener('load',m);if(window.ResizeObserver){var s=document.querySelector('.sidebar');if(s)new ResizeObserver(m).observe(s);}m();})();</script><script src="/vtg-profile-identity.js?v=20261130-profile-1"></script><script src="/vtg-dashboard-sidebar-profile.js?v=20261212-account-nav-2" defer></script><script src="/vtg-dashboard-nav-fold.js?v=20261208-1" defer></script><script src="/vtg-pwa.js?v=20261208-1" defer></script><script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const roleLabels={staff:'Staff & Operations',manager:'Management',agent:'Trade Agents',logistics:'Logistics & Clearing',compliance:'Verification & Compliance',support:'Customer Support',finance:'Finance & Commissions',inspector:'Inspection & Quality',marketing:'Marketing & Catalogue'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let client=null, staff=[];
+async function init(){
+ try{
+  const auth=await window.VTG_AUTH_READY;client=(auth&&auth.client)||window.VTG_SUPABASE;
+  if(!client)return;
+  const session=await client.auth.getSession();if(!session.data?.session)return;
+  const profile=await client.from('profiles').select('role,is_active').eq('id',session.data.session.user.id).maybeSingle();
+  if(profile.error||profile.data?.role!=='admin'||!profile.data?.is_active)return;
+  await load();
+  $('vtgEmailManagersRefresh').addEventListener('click',load);
+  $('vtgEmailManagerAdd').addEventListener('click',add);
+ }catch(e){status(e.message||'Could not load email routing controls.')}
+}
+function status(s){const el=$('vtgEmailManagerStatus');if(el)el.textContent=s}
+async function load(){
+ status('Loading active staff and department managers…');
+ const [m,p,r]=await Promise.all([
+  client.from('vtg_workforce_members').select('user_id,workspace_role,status').eq('status','active'),
+  client.from('profiles').select('id,full_name,email,is_active').eq('is_active',true),
+  client.from('vtg_department_email_managers').select('id,department_key,manager_user_id,is_active').eq('is_active',true)
+ ]);
+ if(m.error||p.error||r.error){status((m.error||p.error||r.error).message||'Could not load manager routing.');return}
+ const profiles=Object.fromEntries((p.data||[]).map(x=>[x.id,x]));
+ staff=(m.data||[]).map(x=>({id:x.user_id,role:x.workspace_role,...(profiles[x.user_id]||{})})).filter(x=>x.is_active!==false);
+ const select=$('vtgEmailManagerMember');
+ select.innerHTML='<option value="">Choose active staff member</option>'+staff.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.full_name||x.email||x.id)+' — '+esc(roleLabels[x.role]||x.role)+'</option>').join('');
+ const rows=r.data||[];
+ $('vtgEmailManagerRows').innerHTML=rows.length?rows.map(x=>{
+  const person=profiles[x.manager_user_id]||{};
+  return '<tr><td>'+esc(roleLabels[x.department_key]||x.department_key)+'</td><td><strong>'+esc(person.full_name||'Staff member')+'</strong></td><td>'+esc(person.email||'—')+'</td><td><button class="btn" type="button" data-vtg-manager-remove="'+esc(x.id)+'">Remove</button></td></tr>';
+ }).join(''):'<tr><td colspan="4" class="emptyHint">No department managers assigned yet. Assign a manager above to activate department-level routing.</td></tr>';
+ $('vtgEmailManagerRows').querySelectorAll('[data-vtg-manager-remove]').forEach(btn=>btn.addEventListener('click',()=>remove(btn.dataset.vtgManagerRemove)));
+ status(staff.length+' active staff member(s) available · '+rows.length+' department manager assignment(s).');
+}
+async function add(){
+ const role=$('vtgEmailDepartment').value,id=$('vtgEmailManagerMember').value,person=staff.find(x=>x.id===id);
+ if(!person){status('Choose an active staff member first.');return}
+ if(!person.role||person.role!==role){status('Choose a staff member whose active workspace matches the selected department.');return}
+ const b=$('vtgEmailManagerAdd');b.disabled=true;status('Saving department manager…');
+ try{
+  const r=await client.from('vtg_department_email_managers').upsert({department_key:role,manager_user_id:id,is_active:true},{onConflict:'department_key,manager_user_id'});
+  if(r.error)throw r.error;
+  status('Department manager assigned.');await load();
+ }catch(e){status(e.message||'Could not assign manager.')}finally{b.disabled=false}
+}
+async function remove(id){
+ if(!confirm('Remove this department manager assignment?'))return;
+ try{const r=await client.from('vtg_department_email_managers').update({is_active:false}).eq('id',id);if(r.error)throw r.error;status('Manager assignment removed.');await load()}
+ catch(e){status(e.message||'Could not remove assignment.')}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script></body></html>
