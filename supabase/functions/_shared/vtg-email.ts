@@ -33,7 +33,9 @@ export async function sendVtgEmail(input: VtgEmailInput) {
   if (!apiKey || !from) throw new Error("VTG email service is not configured. Set BREVO_API_KEY and VTG_EMAIL_FROM.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.to)) throw new Error("A valid recipient email is required.");
 
-  const html = renderVtgEmail({ heading: input.heading, body: input.body, rich: input.rich, highlight: input.highlight, ctaLabel: input.ctaLabel, ctaUrl: input.ctaUrl, preheader: input.preheader, appUrl });
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+  const allowedCtaOrigins = [supabaseUrl].filter(Boolean).map((value) => { try { return new URL(value).origin; } catch { return ""; } }).filter(Boolean);
+  const html = renderVtgEmail({ heading: input.heading, body: input.body, rich: input.rich, highlight: input.highlight, ctaLabel: input.ctaLabel, ctaUrl: input.ctaUrl, preheader: input.preheader, appUrl, allowedCtaOrigins });
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: {
