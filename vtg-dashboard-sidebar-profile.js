@@ -96,6 +96,18 @@
    // Remove the former bottom identity block; keep its original avatar node alive
    // (its click handler opens the approved photo upload flow).
    const oldProfile=side.querySelector(':scope > .profile');if(oldProfile){oldProfile.style.display='none';oldProfile.setAttribute('aria-hidden','true');}
+   if(String(role).toLowerCase()==='admin'){
+    const nav=side.querySelector(':scope > nav,:scope > .nav');
+    if(nav&&!nav.querySelector('[data-group="account"]')){
+     const group=document.createElement('div');group.className='vtg-account-nav-group';
+     group.innerHTML='<button type="button" class="groupBtn vtg-account-group-toggle" data-group="account" aria-expanded="false"><span aria-hidden="true">⚙</span><span>Account</span><span class="chev" aria-hidden="true">⌄</span></button><div class="items closed" data-items="account"><button type="button" class="vtg-account-action">Deactivate account</button><button type="button" class="vtg-account-action vtg-delete-action">Delete account</button></div>';
+     nav.appendChild(group);
+     const toggle=group.querySelector('[data-group="account"]'),items=group.querySelector('[data-items="account"]');
+     toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));items.classList.toggle('closed',!open);});
+     const explain=()=>{const d=document.createElement('dialog');d.className='vtg-account-delete-dialog';d.innerHTML='<h2>Administrator account protection</h2><p>Administrator accounts cannot be deactivated or deleted from their own session. This protects platform ownership and prevents the administrator workspace from being left without an authorised owner. Arrange an ownership and access handover with VTG management first.</p><div class="vtg-delete-actions"><button type="button" class="vtg-delete-cancel">Close</button></div>';document.body.appendChild(d);d.querySelector('button').addEventListener('click',()=>d.close());d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();};
+     group.querySelectorAll('.vtg-account-action').forEach(button=>button.addEventListener('click',explain));
+    }
+   }
    if(String(role).toLowerCase()!=='admin'){
     const deleteTrigger=document.createElement('button');deleteTrigger.type='button';deleteTrigger.className='vtg-account-delete-trigger';deleteTrigger.textContent='Request account deletion';deleteTrigger.setAttribute('aria-haspopup','dialog');card.appendChild(deleteTrigger);
     const dialog=document.createElement('dialog');dialog.className='vtg-account-delete-dialog';dialog.setAttribute('aria-labelledby','vtg-delete-title');
