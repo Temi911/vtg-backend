@@ -23,7 +23,7 @@ function show(){
 }
 function hide(){if(overlay){overlay.remove();overlay=null;}}
 /* Replace textual loading placeholders with the animated V mark only. */
-const LOADING=/^\s*(loading|please wait|confirming|processing|submitting|saving|connecting|updating|verifying|sending|fetching|preparing)\b[^\n]{0,110}$/i;
+const LOADING=/^\s*(loading|please wait|confirming|uploading|sending|verifying|processing|submitting|saving|checking|retrieving|syncing|connecting|authorizing|authenticating|fetching|refreshing|deactivating|signing in|opening|creating|updating|deleting|publishing|downloading|preparing|generating|searching|validating|approving|completing|initializing|initialising)\b[^\n]{0,110}$/i;
 const SKIP='button,input,select,option,textarea,script,style,title,label,a,[data-vtg-loader],.vtg-loader,.vtg-loader-inline,[contenteditable]';
 function upgrade(el){
  if(!el||el.nodeType!==1||el.children.length||el.closest(SKIP))return;
