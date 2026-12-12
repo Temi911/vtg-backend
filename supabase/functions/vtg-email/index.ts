@@ -38,6 +38,14 @@ async function sendVtgEmail(input: VtgEmailInput) {
     ? `<div style="max-width:600px;margin:0 auto;padding:14px 24px 24px;text-align:center;font:12px/1.6 Arial,sans-serif;color:#68717d">You can <a href="${escapeHtml(input.preferenceUrl)}" style="color:#702a30;text-decoration:underline">manage your VTG email preferences</a> at any time. Essential account, security and transaction emails are unaffected.</div>`
     : "";
   const html = baseHtml.replace("</body>", preferenceFooter + "</body>");
+  const richText = input.rich ? [
+    input.rich.greeting,
+    input.rich.intro,
+    ...(input.rich.details?.length ? [input.rich.detailsTitle || "Details", ...input.rich.details.map(([label, value]) => label + ": " + value)] : []),
+    ...(input.rich.steps?.length ? [input.rich.stepsTitle || "Next steps", ...input.rich.steps.map((step, index) => (index + 1) + ". " + step)] : []),
+    input.rich.note,
+  ].filter(Boolean).join("\n\n") : "";
+  const textContent = [input.heading, input.body, richText, input.highlight?.value ? input.highlight.label + ": " + input.highlight.value : "", "Sign in to your VTG workspace: " + appUrl, input.preferenceUrl ? "Manage your VTG email preferences: " + input.preferenceUrl : ""].filter(Boolean).join("\n\n");
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: {
@@ -50,7 +58,7 @@ async function sendVtgEmail(input: VtgEmailInput) {
       to: [{ email: input.to }],
       subject: input.subject,
       htmlContent: html,
-      textContent: `${input.heading}\n\n${input.body}${input.highlight?.value ? `\n\n${input.highlight.label}: ${input.highlight.value}` : ""}\n\nSign in to your VTG workspace: ${appUrl}${input.preferenceUrl ? `\n\nManage your VTG email preferences: ${input.preferenceUrl}` : ""}`,
+            textContent,
     }),
   });
   const result = await response.json().catch(() => ({}));
