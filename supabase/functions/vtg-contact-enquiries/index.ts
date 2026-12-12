@@ -1,12 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-
-function parseBrevoSender(value: string) {
-  const match = value.match(/^\s*(.*?)\s*<([^<>]+)>\s*$/);
-  if (match) return { name: match[1].replace(/^['"]|['"]$/g, '').trim() || 'VTG — The Private Trade House', email: match[2].trim() };
-  return { name: 'VTG — The Private Trade House', email: value.trim() };
-}
-
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sendVtgEmail } from "../_shared/vtg-email.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -17,7 +11,6 @@ const cors = {
 };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
 const clean = (v: unknown, max = 500) => typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, max) : "";
-const escapeHtml = (v: string) => v.replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c] ?? c);
 const makeReference = () => "VTG-C" + crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
 const categories = new Set(["Trade Support","Marketplace Support","Logistics & Shipping","Finance & Payments","Supplier Support","Complaints & Resolution"]);
 
@@ -118,29 +111,31 @@ Deno.serve(async (req: Request) => {
   }
 
   const to = Deno.env.get("CONTACT_TEAM_EMAIL") || "vintageafricatrade@gmail.com";
-  const from = Deno.env.get("VTG_EMAIL_FROM"), brevoKey = Deno.env.get("BREVO_API_KEY");
   let emailStatus = "not_configured", emailError: string | null = null;
-  if (from && brevoKey) {
-    const text = ["VTG CONTACT ENQUIRY","Reference: " + ref,"","Team: " + category,"Topic: " + topic,
-      "Contact type: " + contactType,"Name: " + fullName,"Email: " + email,"Country: " + country,
-      "Phone: " + callingCode + " " + phone,"Company: " + (company || "Not provided"),
-      "Reference supplied: " + (enquiryReference || "Not provided"),"Subject: " + subject,"",message].join("\n");
-    const html = "<!doctype html><html><body><h2>VTG Contact Enquiry</h2><p><b>Reference:</b> " + escapeHtml(ref) +
-      "</p><p><b>Team:</b> " + escapeHtml(category) + "</p><p><b>Topic:</b> " + escapeHtml(topic) +
-      "</p><p><b>Contact:</b> " + escapeHtml(fullName) + " (" + escapeHtml(email) + ")</p><p><b>Phone:</b> " +
-      escapeHtml(callingCode + " " + phone) + "</p><p><b>Country:</b> " + escapeHtml(country) +
-      "</p><p><b>Company:</b> " + escapeHtml(company || "Not provided") + "</p><p><b>Reference supplied:</b> " +
-      escapeHtml(enquiryReference || "Not provided") + "</p><p><b>Subject:</b> " + escapeHtml(subject) +
-      "</p><p>" + escapeHtml(message).replace(/\n/g, "<br>") + "</p></body></html>";
+  if (Deno.env.get("VTG_EMAIL_FROM") && Deno.env.get("BREVO_API_KEY")) {
     try {
-      const sent = await fetch("https://api.brevo.com/v3/smtp/email", {
-        method: "POST",
-        headers: { "api-key": brevoKey, "Content-Type": "application/json", "accept": "application/json" },
-        body: JSON.stringify({ sender: parseBrevoSender(from), to: [{ email: to }], replyTo: { email }, subject: "VTG Enquiry | " + category + " | " + ref, textContent: text, htmlContent: html, tags: ["vtg-contact"] }),
-        signal: AbortSignal.timeout(12000),
+      await sendVtgEmail({
+        to, replyTo: email, tags: ["vtg-contact"],
+        subject: "New VTG enquiry | " + category + " | " + ref,
+        heading: "New customer enquiry received",
+        body: "A customer has submitted an enquiry through the VTG website. The enquiry has been recorded securely. Review the information below and reply directly to the customer's verified contact address where appropriate.",
+        preheader: "Enquiry " + ref + " — " + subject,
+        rich: {
+          greeting: "VTG support team,",
+          intro: "Please review this enquiry, confirm the correct team owns the response, and update its status in the VTG enquiry workspace. Quote the reference in any internal follow-up.",
+          detailsTitle: "Customer and enquiry details",
+          details: [
+            ["Reference", ref], ["Team", category], ["Topic", topic],
+            ["Contact type", contactType], ["Customer name", fullName],
+            ["Email", email], ["Country", country],
+            ["Telephone", callingCode + " " + phone],
+            ["Company", company || "Not provided"],
+            ["Customer reference", enquiryReference || "Not provided"],
+            ["Subject", subject], ["Message", message],
+          ],
+          note: "This message contains customer-submitted information. Handle it confidentially and do not request passwords, one-time codes or payment credentials by email.",
+        },
       });
-      const result = await sent.json().catch(() => ({}));
-      if (!sent.ok) throw new Error(typeof result?.message === "string" ? result.message : "Brevo returned HTTP " + sent.status);
       emailStatus = "sent";
     } catch (error) {
       emailStatus = "failed";
