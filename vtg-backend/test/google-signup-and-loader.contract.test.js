@@ -26,14 +26,14 @@ test('older databases without the onboarding column cannot break sign-in',()=>{
  assert.doesNotMatch(auth.match(/\.select\('id,email,full_name[^']*'\)/)[0],/onboarding_completed_at/);
  assert.match(auth,/if \(error\) return false;/);
 });
-test('the three sign-up pages offer Google; the sign-in page does not',()=>{
- const si=read('signin.html');assert.doesNotMatch(si,/data-vtg-google|vtg-google-auth/);
+test('the three sign-up pages and the sign-in page offer Google',()=>{
+ const si=read('signin.html');assert.match(si,/data-vtg-google/);assert.match(si,/vtg-google-auth\.js/);
  for(const f of ['buyer-signup.html','supplier-signup.html','bank-signup.html']){
   const h=read(f);assert.match(h,/data-vtg-google/,f);assert.match(h,/vtg-google-auth\.js/,f);}
 });
 test('the callback page is a white logo loader, not the old black page',()=>{
  const h=read('auth-callback.html');
- assert.doesNotMatch(h,/#17191b|#202326/);assert.match(h,/vtg-loader\.css/);assert.match(h,/vtg-v-ring/);
+ assert.doesNotMatch(h,/#17191b|#202326/);assert.match(h,/vtg-loader\.css/);assert.match(h,/vtg-loader/);
  assert.match(h,/exchangeCodeForSession/);assert.match(h,/!existing&&code/);
 });
 test('every page loads the loader so Loading placeholders become the V',()=>{

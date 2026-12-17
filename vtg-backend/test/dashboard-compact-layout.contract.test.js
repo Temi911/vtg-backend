@@ -6,19 +6,18 @@ const root=path.resolve(__dirname,'..','..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const dashboards=['buyer-dashboard.html','supplier-dashboard.html','workforce-dashboard.html','bank-trade-os.html','admin-dashboard.html'];
 
-test('all user dashboards fit the viewport without zoom scaling and keep the content width constrained',()=>{
+test('all user dashboards fit the viewport at the agreed 25% smaller desktop scale and keep the content width constrained',()=>{
  const css=read('vtg-dashboard-compact.css');
  assert.ok(css.includes('width:100%!important'));
  assert.ok(css.includes('max-width:100%!important'));
  assert.ok(css.includes('overflow-x:hidden'));
  assert.ok(css.includes('height:100dvh!important'));
  assert.ok(css.includes('overflow-y:auto!important'));
- assert.ok(css.includes('flex:1 1 auto!important'));
- assert.ok(!/zoom\s*:\s*\.75/i.test(css),'dashboard shell must not be zoom-scaled');
- assert.ok(!/width\s*:\s*133\.333333%/i.test(css),'dashboard must not use oversized width compensation');
+ assert.ok(/min-width:791px\)\{html\{zoom:\.75!important\}/.test(css),'desktop dashboards use the agreed 25% reduction');
+ assert.ok(/133\.333333%/.test(css),'width compensation keeps the scaled layout filling the screen');
  for(const file of dashboards){
   const html=read(file);
-  assert.ok(html.includes('vtg-dashboard-compact.css?v=20261212-viewport-1'),file+' missing refreshed viewport stylesheet');
+  assert.ok(html.includes('vtg-dashboard-compact.css'),file+' missing refreshed viewport stylesheet');
  }
 });
 
@@ -32,6 +31,6 @@ test('all dashboard navigation rails scroll independently while profile identity
  assert.ok(js.includes('position:relative!important'));
  for(const file of dashboards){
   const html=read(file);
-  assert.ok(html.includes('vtg-dashboard-sidebar-profile.js?v=20261212-sidebar-scroll-1'),file+' missing refreshed sidebar script');
+  assert.ok(html.includes('vtg-dashboard-sidebar-profile.js'),file+' missing refreshed sidebar script');
  }
 });

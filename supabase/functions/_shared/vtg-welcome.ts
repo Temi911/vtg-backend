@@ -25,6 +25,11 @@ const NEXT_STEPS: Record<string, string[]> = {
     "Review buyer requests in the Shared Trade Desk and send structured quotations.",
     "Keep order milestones, documents and shipments up to date for your buyers.",
   ],
+  agent: [
+    "Complete your profile so buyers and suppliers can see your inspection coverage and experience.",
+    "Review the inspection requests assigned to you and confirm dates with the requester.",
+    "Upload clear inspection reports and photographs so every party has a trusted record.",
+  ],
   bank: [
     "Complete your institution profile and verification documents.",
     "Review the trade finance and letter-of-credit requests assigned to you.",
@@ -44,16 +49,23 @@ export function userIdSentence(userId?: string | null): string {
     : "";
 }
 
+const INTRO = (label: string) => "Thank you for joining Vintage Trade Global. Your " + label.toLowerCase() + " account is now open, and we are glad to have you with us.";
+const ABOUT = "VTG brings buyers, suppliers, banks, inspection agents and logistics partners together in one secure workspace, so that trade between Africa, China and South Korea is clear, traceable and fair to everyone involved, whatever the size of your business or your experience in international trade.";
+const SUPPORT = "Need a hand? Our team is happy to help at any stage. Use Help in your dashboard or reply through the VTG contact page, and tell us the email address on your account so we can assist you quickly.";
+
 export function buildWelcomeEmail(input: WelcomeInput) {
   const role = ROLE_LABEL[input.role] ? input.role : "buyer";
   const label = ROLE_LABEL[role];
-  const name = (input.fullName || "").trim() || "there";
+  const name = (input.fullName || "").trim();
+  const hello = "Dear " + (name || "there") + ",";
   const steps = NEXT_STEPS[role] || NEXT_STEPS.buyer;
   const date = formatOpenedDate(input.openedAt);
   const lines = [
-    "Dear " + name + ",",
+    hello,
     "",
-    "Welcome to Vintage Trade Global. Your " + label.toLowerCase() + " account is now open and ready to use.",
+    INTRO(label),
+    "",
+    ABOUT,
     "",
     "Your account details",
     "• Account type: " + label,
@@ -64,16 +76,18 @@ export function buildWelcomeEmail(input: WelcomeInput) {
     "Getting started",
     ...steps.map((s, i) => (i + 1) + ". " + s),
     "",
+    SUPPORT,
+    "",
     "Security reminder: VTG will never ask for your password, one-time codes or card details by email. If you did not open this account, please contact VTG support straight away.",
   ];
   const rich = {
-    greeting: "Dear " + name + ",",
-    intro: "Welcome to Vintage Trade Global. Your " + label.toLowerCase() + " account is now open and ready to use.",
+    greeting: hello,
+    intro: INTRO(label) + "\n\n" + ABOUT,
     detailsTitle: "Your account details",
     details: [["Account type", label] as [string, string], ...(input.email ? [["Registered email", input.email] as [string, string]] : []), ...(date ? [["Account opened", date] as [string, string]] : [])],
     stepsTitle: "Getting started",
     steps,
-    note: "Security reminder: VTG will never ask for your password, one-time codes or card details by email. If you did not open this account, please contact VTG support straight away.",
+    note: SUPPORT + " Security reminder: VTG will never ask for your password, one-time codes or card details by email. If you did not open this account, please contact VTG support straight away.",
   };
   return {
     rich,
