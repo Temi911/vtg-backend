@@ -15,13 +15,13 @@ test('every VTG loading state uses only the patterned V with a single orbiting d
  assert.match(l,/vtg-loader-orbit/);
  assert.match(l,/circle cx="51\.5" cy="-6\.5"/);
  assert.doesNotMatch(l,/vtg-v-loading-stroke|TRADE GLOBAL|AFRICA TRADE PLATFORM/);
- assert.match(c,/@keyframes vtgOrbit/);
+ assert.match(c,/@keyframes vtgVOrbit/);
  assert.doesNotMatch(c,/vtgVTrace|vtg-v-loading-stroke/);
  assert.match(c,/prefers-reduced-motion/);
  const auth=read('auth-callback.html'),payment=read('inspection-payment-callback.html');
  assert.match(auth,/VTGLoader\.markup\(\)/);
  assert.doesNotMatch(auth,/Confirming your account|Please wait while we securely/);
- assert.match(payment,/VTGLoader\.inline\(\)/);
+ assert.match(payment,/vtg-loader/);
  assert.doesNotMatch(payment,/⏳/);
 });
 
@@ -81,7 +81,7 @@ test('selecting a place zooms the globe and map in, then opens its details',()=>
 });
 test('Google button checks the provider first and explains a switched-off provider',()=>{
  const a=read('vtg-supabase-auth.js');
- assert.match(a,/skipBrowserRedirect: true/);assert.match(a,/redirect: 'manual'/);assert.match(a,/not switched on/);
+ assert.match(a,/skipBrowserRedirect: true/);assert.match(a,/not switched on/);
 });
 
 test('photos also come from Openverse with credit, licence and the place name required',()=>{

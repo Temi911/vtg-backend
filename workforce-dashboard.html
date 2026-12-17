@@ -30,17 +30,7 @@ html[data-theme="light"] .vtg-header-brand .logo-light{display:none!important}
 <div class="layout">
 <aside class="sidebar">
   <div class="brand"><a href="/workforce-access.html"><img src="/assets/vtg-logo.svg" alt="Vintage Trade Global"></a><small>Operations workspace</small></div>
-  <div><div class="navLabel">Workspace</div><nav class="nav" aria-label="Workspace navigation">
-    <button class="active" data-view="overview"><span class="ico">▦</span>Overview</button>
-    <button data-view="tasks"><span class="ico">☷</span>My task queue</button>
-    <button data-view="handoffs"><span class="ico">⇄</span>Handoffs</button>
-    <button data-view="approvals"><span class="ico">✓</span>Approvals</button>
-    <button data-view="trade"><span class="ico">⌁</span>Trade operations</button>
-    <button data-view="verification"><span class="ico">◇</span>Verification & compliance</button>
-    <button data-view="support"><span class="ico">◎</span>Customer support</button>
-    <button data-view="reports"><span class="ico">▤</span>Activity & reports</button>
-  </nav></div>
-  <div><div class="navLabel">Tools</div><nav class="nav"><button data-link="/trade-atlas.html"><span class="ico">◎</span>Trade Atlas & Maps</button></nav></div>
+  <div><div class="navLabel" id="wfNavLabel">Workspace</div><nav class="nav" id="wfNav" aria-label="Workspace navigation"></nav></div>
   <div class="sideBottom"><b>VTG · Africa–China–World</b><br>Internal access only. Use assigned permissions and approved processes for all operational records.</div>
 </aside>
 <div class="sidebarOverlay" id="sidebarOverlay" hidden aria-hidden="true"></div>
@@ -57,20 +47,7 @@ html[data-theme="light"] .vtg-header-brand .logo-light{display:none!important}
 </section>
 <div class="workspaceGrid">
 <section class="panel" id="mainPanel"><div class="panelHead"><div><h2 id="panelTitle">My task queue</h2><p id="panelSubtitle">Assigned work and current status</p></div><span class="pill">LIVE DATA PENDING</span></div><div class="panelBody"><div class="filters"><input id="taskSearch" type="search" placeholder="Search tasks, cases or references…" aria-label="Search tasks"><select id="taskFilter" aria-label="Filter tasks"><option value="all">All statuses</option><option value="open">Open</option><option value="progress">In progress</option><option value="blocked">Blocked</option><option value="done">Completed</option></select></div><div class="taskList" id="taskList"><div class="empty"><strong>No live task feed connected</strong><p>Once the VTG task API is available, assigned cases and their status will appear here. This page will not save official work to the browser as a substitute for the backend.</p></div></div></div></section>
-<div class="rightStack">
-<section class="panel"><div class="panelHead"><div><h2>Quick access</h2><p>Move to the relevant VTG work area</p></div></div><div class="panelBody"><div class="quickLinks">
-
-<a class="quickLink" href="/product-verification.html"><span class="qlIcon">◇</span><span><b>Product verification</b><small>Evidence and review workflows</small></span><span class="arrow">↗</span></a>
-<a class="quickLink" href="/logistics-shipping.html"><span class="qlIcon">▰</span><span><b>Logistics & shipping</b><small>Routes, shipping and milestones</small></span><span class="arrow">↗</span></a>
-<a class="quickLink" href="/trade-atlas.html"><span class="qlIcon">◎</span><span><b>Trade Atlas & Maps</b><small>Map and cross-border context</small></span><span class="arrow">↗</span></a>
-</div></div></section>
-<section class="panel"><div class="panelHead"><div><h2>Operational safeguards</h2><p>Required before production use</p></div></div><div class="panelBody"><div class="roleRows">
-<div><div class="roleRow"><b>Role-based access</b><span>API validation required</span></div><div class="roleBar"><i style="width:65%"></i></div></div>
-<div><div class="roleRow"><b>Persistent task records</b><span>Pending</span></div><div class="roleBar"><i style="width:20%"></i></div></div>
-<div><div class="roleRow"><b>Audit history</b><span>Pending</span></div><div class="roleBar"><i style="width:15%"></i></div></div>
-<div><div class="roleRow"><b>Approval controls</b><span>Pending</span></div><div class="roleBar"><i style="width:20%"></i></div></div>
-</div></div></section>
-</div></div>
+<div class="rightStack"><section class="panel"><div class="panelHead"><div><h2 id="wfSideTitle">My unit</h2><p id="wfSideSub">Your role and workload</p></div></div><div class="panelBody" id="wfSide"></div></section></div></div>
 <p class="footnote">VTG Workforce · Staff and operations tools. Do not use a preview screen as the official source of trade, compliance or financial records.</p>
 </div></main></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -120,16 +97,14 @@ window.addEventListener('storage',e=>{if(e.key==='vtg-theme-preference'||e.key==
  overview:['Workforce readiness','Verified session · assigned work · pending reviews · open handoffs · overdue items','The summary stays blank until authenticated APIs provide real counts. Do not interpret missing data as zero work.']
  };
  function showView(key){const v=views[key]||views.overview,g=workflowGuides[key]||workflowGuides.overview;$('pageTitle').textContent=v[0];$('crumbCurrent').textContent=v[0];$('eyebrow').textContent=v[1];$('pageDesc').textContent=v[2];$('panelTitle').textContent=v[3];$('panelSubtitle').textContent=v[4];document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));$('taskSearch').value='';$('taskFilter').value='all';$('taskSearch').disabled=true;$('taskFilter').disabled=true;$('taskSearch').placeholder='Search available after API connection';$('taskList').innerHTML='<div class="empty"><strong>'+g[0]+' · live records not connected</strong><p>'+g[2]+'</p><p><b>Required record fields:</b> '+g[1]+'</p><p>Current state: preview only. No official record has been created or changed.</p></div>'}
- document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
  // Initialise the default overview through the same guarded path as every other view.
  // This keeps task search/status filters disabled until the authenticated live task API exists.
  showView('overview');
- document.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click',()=>location.href=b.dataset.link));
-const sidebar=document.querySelector('.sidebar'),overlay=$('sidebarOverlay');function closeMobileMenu(){sidebar?.classList.remove('mobileOpen');if(overlay)overlay.hidden=true;$('menuBtn')?.setAttribute('aria-expanded','false')};function openMobileMenu(){sidebar?.classList.add('mobileOpen');if(overlay)overlay.hidden=false;$('menuBtn')?.setAttribute('aria-expanded','true')};$('menuBtn').addEventListener('click',()=>sidebar?.classList.contains('mobileOpen')?closeMobileMenu():openMobileMenu());overlay?.addEventListener('click',closeMobileMenu);document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',closeMobileMenu));document.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click',closeMobileMenu));window.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileMenu()});window.addEventListener('resize',()=>{if(window.innerWidth>680)closeMobileMenu()});
+const sidebar=document.querySelector('.sidebar'),overlay=$('sidebarOverlay');function closeMobileMenu(){sidebar?.classList.remove('mobileOpen');if(overlay)overlay.hidden=true;$('menuBtn')?.setAttribute('aria-expanded','false')};function openMobileMenu(){sidebar?.classList.add('mobileOpen');if(overlay)overlay.hidden=false;$('menuBtn')?.setAttribute('aria-expanded','true')};$('menuBtn').addEventListener('click',()=>sidebar?.classList.contains('mobileOpen')?closeMobileMenu():openMobileMenu());overlay?.addEventListener('click',closeMobileMenu);document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',closeMobileMenu));window.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileMenu()});window.addEventListener('resize',()=>{if(window.innerWidth>680)closeMobileMenu()});
 })();
 </script>
 <div id="google_translate_element" aria-hidden="true" style="position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;overflow:hidden"></div>
 <script id="vtg-dashboard-language">(function(){var s=document.getElementById('languageSelect');if(!s||!window.VTGLang)return;s.value=VTGLang.current();s.addEventListener('change',function(){VTGLang.set(s.value)});document.addEventListener('vtg:languagechange',function(){s.value=VTGLang.current()});})();</script>
-<script src="/vtg-workforce-live.js?v=20261130-wf-1" defer></script>
+<script src="/vtg-workforce-live.js?v=20261130-wf-2" defer></script>
 <script src="/vtg-user-id.js?v=20261128-img-1" defer></script><script src="/vtg-profile-identity.js?v=20261130-profile-1"></script>
-<script src="/vtg-dashboard-sidebar-profile.js?v=20261212-fixed-nav-1" defer></script><script src="/vtg-dashboard-nav-fold.js?v=20261208-1" defer></script><script src="/vtg-pwa.js?v=20261208-1" defer></script></body></html>
+<script src="/vtg-dashboard-icons.js?v=20261217-icons-1" defer></script><script src="/vtg-dashboard-sidebar-profile.js?v=20261212-fixed-nav-1" defer></script><script src="/vtg-dashboard-nav-fold.js?v=20261208-1" defer></script><script src="/vtg-pwa.js?v=20261208-1" defer></script></body></html>

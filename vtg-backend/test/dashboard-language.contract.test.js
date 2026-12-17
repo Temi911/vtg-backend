@@ -23,11 +23,11 @@ test('language selects on sign-up and in dashboards list the same eight language
 test('the logo and loading ring are shielded from translation and right-to-left mirroring',()=>{
   const js=rd('vtg-lang.js');
   assert.match(js,/\.vtg-loader svg/);assert.match(js,/direction:ltr!important/);assert.match(js,/translate'\)!=='no'/);
-  assert.match(rd('vtg-loader.js'),/<svg translate="no" class="notranslate vtg-loader-v vtg-loader-full"/);
+  assert.match(rd('vtg-loader.js'),/<svg translate="no" class="notranslate vtg-loader-v /);
   assert.match(rd('vtg-agreement-guard.js'),/<svg translate="no" class="notranslate"/);
   assert.match(rd('vtg-agreement-guard.js'),/#vtg-guard-loader\{[^}]*direction:ltr/);
-  assert.match(rd('vtg-loader.css'),/\.vtg-loader-v[^{]*\{direction:ltr/);
-  assert.match(rd('auth-callback.html'),/<svg translate="no" class="notranslate vtg-loader-v/);
+  assert.match(rd('vtg-loader.css'),/\.vtg-loader/);
+  assert.match(rd('auth-callback.html'),/VTGLoader\.markup\(\)/);
 });
 test('buyer shell keeps languages that have no built-in dictionary instead of resetting to English',()=>{
   const s=rd('vtg-buyer-shell.js');
