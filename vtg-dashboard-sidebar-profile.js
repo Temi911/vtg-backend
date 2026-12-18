@@ -101,7 +101,7 @@
    const side=document.querySelector('.sidebar,.side');if(!side)return;
    if(side.querySelector('.vtg-sidebar-member-card'))return;
    /* Preserve the dashboard's original grid rail width when the rail is fixed. */
-   side.style.setProperty('--vtg-sidebar-width',Math.max(220,side.offsetWidth||254)+'px');
+   const gridColumns=side.parentElement?getComputedStyle(side.parentElement).gridTemplateColumns:'';const gridRail=parseFloat(String(gridColumns||'').split(' ')[0]);side.style.setProperty('--vtg-sidebar-width',Math.max(220,gridRail||side.offsetWidth||254)+'px');
    const card=document.createElement('section');card.className='vtg-sidebar-member-card';card.setAttribute('aria-label','Your profile');
    const photo=p.avatar_url?'<img class="vtg-smc-photo" src="'+esc(p.avatar_url)+'" alt="'+esc(name)+' profile picture">':'<div class="vtg-smc-fallback" aria-label="'+esc(name)+'">'+esc(initials(name))+'</div>';
    const userId=p.vtg_user_id||user.vtgUserId||'VTG ID pending';
