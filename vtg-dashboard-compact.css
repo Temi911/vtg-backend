@@ -125,7 +125,7 @@ html body .sidebar :is(.groupBtn,.nav-btn,.navbtn,.navgroup-toggle,.items a):foc
 }
 
 
-/* Requested 15% dashboard-wide reduction, including all dashboard wording. Keep the desktop workspace full-width after scaling; preserve the sidebar's full viewport height and internal scrolling. */
+/* Requested 15% dashboard-wide reduction, including all dashboard wording. Keep the desktop workspace full-width after scaling. */
 @media(min-width:791px){
   html body :is(.app,.layout){
     zoom:.85!important;
@@ -141,5 +141,31 @@ html body .sidebar :is(.groupBtn,.nav-btn,.navbtn,.navgroup-toggle,.items a):foc
     max-height:117.64705882vh!important;
     overflow-y:auto!important;
     overflow-x:hidden!important;
+  }
+}
+
+
+/* Keep the left navigation rail fixed to the viewport while its own contents scroll. */
+@media(min-width:791px){
+  html{--vtg-sidebar-width:258px}
+  html[data-vtg-role="supplier"]{--vtg-sidebar-width:252px}
+  html[data-vtg-role="bank"]{--vtg-sidebar-width:248px}
+  html[data-vtg-role="workforce"]{--vtg-sidebar-width:242px}
+  html[data-vtg-role="admin"]{--vtg-sidebar-width:246px}
+  html body :is(.app,.layout) > .sidebar,
+  html body :is(.app,.layout) > aside.sidebar,
+  html body :is(.app,.layout) > .side{
+    position:fixed!important;
+    inset:0 auto auto 0!important;
+    width:var(--vtg-sidebar-width)!important;
+    height:117.64705882vh!important;
+    height:117.64705882dvh!important;
+    min-height:117.64705882vh!important;
+    max-height:117.64705882vh!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    align-self:unset!important;
+    z-index:100!important;
+    overscroll-behavior:contain!important;
   }
 }
