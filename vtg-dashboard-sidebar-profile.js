@@ -3,7 +3,7 @@
  'use strict';
  if(window.__vtgSidebarMemberCard)return;window.__vtgSidebarMemberCard=true;
  const css=`/* Keep profile and navigation styling aligned with the shared VTG dashboard stylesheet. */
- @media(min-width:791px){html body .sidebar,html body aside.side,html body .side{position:sticky!important;top:0!important;align-self:start!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;max-height:100vh!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important}}
+ @media(min-width:791px){html body .sidebar,html body aside.side,html body .side{position:fixed!important;top:0!important;left:0!important;width:var(--vtg-sidebar-width,254px)!important;min-width:var(--vtg-sidebar-width,254px)!important;max-width:var(--vtg-sidebar-width,254px)!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100vh!important;max-height:100dvh!important;box-sizing:border-box!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;overscroll-behavior:contain!important}}
  html body .sidebar,html body aside.side,html body .side{background:#fff!important;color:#202124!important;border-right:1px solid #d9dce1!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
  html body .sidebar :is(.brand strong,.profile strong,.sidebarBottom strong,.sidebar-bottom strong,.vtg-smc-name){color:#17191b!important;font-size:16px!important;font-weight:750!important}
  html body .sidebar :is(.brand small,.workspace-tag,.label,.navLabel,.navlabel,.nav-label,.sidebar-bottom p,.sidebar-bottom a,.profile small,.sidebarBottom p){color:#202124!important;font-size:14px!important;font-weight:650!important}
@@ -13,14 +13,14 @@
  html body .sidebar svg{color:currentColor!important;stroke:currentColor!important;stroke-width:2.1!important}
  /* Pin the member identity at the top; scroll only the navigation/functions beneath it. */
  @media(min-width:791px){
-  html body .sidebar,html body aside.side,html body .side{position:fixed!important;top:0!important;left:0!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;min-height:0!important}
+  html body .sidebar,html body aside.side,html body .side{position:fixed!important;top:0!important;left:0!important;width:var(--vtg-sidebar-width,254px)!important;min-width:var(--vtg-sidebar-width,254px)!important;max-width:var(--vtg-sidebar-width,254px)!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;min-height:0!important}
   html body .sidebar>.vtg-sidebar-member-card{flex:0 0 auto!important}
   html body .sidebar>.vtg-sidebar-functions{display:block!important;flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-width:thin;scrollbar-gutter:stable}
  }
  @media(max-width:790px){
   html body .sidebar>.vtg-sidebar-functions{display:block!important;overflow:visible!important;min-height:0!important}
  }
- html body .sidebar{display:flex!important;flex-direction:column!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;overflow:hidden!important}
+ html body .sidebar{display:flex!important;flex-direction:column!important;min-width:0!important;box-sizing:border-box!important}
  html body .sidebar>.vtg-sidebar-member-card{position:relative!important;z-index:3!important;flex:0 0 auto!important;background:#fff!important}
  html body .sidebar>nav,html body .sidebar>.nav,html body .sidebar>div:has(>nav),html body .sidebar>div:has(>.nav){flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-gutter:stable}
  html body .sidebar>div:has(>nav),html body .sidebar>div:has(>.nav){display:flex!important;flex-direction:column!important}
@@ -29,7 +29,7 @@
  .vtg-account-nav-group{display:block!important;visibility:visible!important}
  .vtg-account-nav-group .vtg-account-action{min-height:38px}
  .vtg-sidebar-member-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;padding:14px 8px 13px;margin:0 0 9px;border-bottom:1px solid #d9dce1;color:#17191b;min-width:0}
- .vtg-sidebar-member-card .vtg-smc-photo,.vtg-sidebar-member-card .vtg-smc-fallback{width:100px;height:100px;flex:0 0 100px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#f1f3f5;color:#17191b;font-size:26px;font-weight:800;border:3px solid #d9dce1;box-shadow:0 4px 16px #0002}
+ .vtg-sidebar-member-card .vtg-smc-photo,.vtg-sidebar-member-card .vtg-smc-fallback{width:85px;height:85px;flex:0 0 85px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#f1f3f5;color:#17191b;font-size:26px;font-weight:800;border:3px solid #d9dce1;box-shadow:0 4px 16px #0002}
  .vtg-sidebar-member-card .vtg-smc-user-id{font-size:15px;font-weight:800;letter-spacing:.02em;color:#17191b;line-height:1.35;overflow-wrap:anywhere;max-width:100%}
  .vtg-sidebar-member-card .vtg-smc-name{font-size:16px;font-weight:800;color:#17191b;line-height:1.4;overflow-wrap:anywhere;max-width:100%}
  .vtg-sidebar-member-card .vtg-smc-meta{font-size:14px;font-weight:650;color:#202124;line-height:1.45;overflow-wrap:anywhere;max-width:100%}
@@ -38,7 +38,7 @@
  .vtg-sidebar-member-card .vtg-smc-photo.is-editable:hover{outline:3px solid #0003;outline-offset:3px}
  .sidebar>.brand,.side>.brand{display:none!important}
  .sidebar>.profile{display:none!important}
- @media(max-width:680px){.vtg-sidebar-member-card{padding:14px 8px 12px}.vtg-sidebar-member-card .vtg-smc-photo,.vtg-sidebar-member-card .vtg-smc-fallback{width:88px;height:88px;flex-basis:88px}}
+ @media(max-width:680px){.vtg-sidebar-member-card{padding:14px 8px 12px}.vtg-sidebar-member-card .vtg-smc-photo,.vtg-sidebar-member-card .vtg-smc-fallback{width:75px;height:75px;flex-basis:75px}}
 
  /* Appearance-aware member identity: never hide the name/email when profile-row lookup is unavailable. */
  html[data-theme="dark"] body .sidebar,html[data-theme="dark"] body aside.side,html[data-theme="dark"] body .side{background:#091725!important;color:#f4f7fb!important;border-right-color:#20384b!important}
@@ -100,6 +100,8 @@
    const name=p.full_name||user.fullName||user.email||'VTG member',email=p.email||user.email||'',role=(p.role||user.role||'member').replaceAll('_',' ');
    const side=document.querySelector('.sidebar,.side');if(!side)return;
    if(side.querySelector('.vtg-sidebar-member-card'))return;
+   /* Preserve the dashboard's original grid rail width when the rail is fixed. */
+   side.style.setProperty('--vtg-sidebar-width',Math.max(220,side.offsetWidth||254)+'px');
    const card=document.createElement('section');card.className='vtg-sidebar-member-card';card.setAttribute('aria-label','Your profile');
    const photo=p.avatar_url?'<img class="vtg-smc-photo" src="'+esc(p.avatar_url)+'" alt="'+esc(name)+' profile picture">':'<div class="vtg-smc-fallback" aria-label="'+esc(name)+'">'+esc(initials(name))+'</div>';
    const userId=p.vtg_user_id||user.vtgUserId||'VTG ID pending';
@@ -133,6 +135,7 @@
      else group.innerHTML='<button type="button" class="groupBtn vtg-account-group-toggle" data-group="account" aria-expanded="false"><span aria-hidden="true">⚙</span><span>Account Management</span><span class="chev" aria-hidden="true">⌄</span></button><div class="items closed" data-items="account"></div>';
      let items=group.querySelector('[data-items="account"]');
      if(!items){items=document.createElement('div');items.className='items closed';items.dataset.items='account';group.appendChild(items);}
+     if(toggle&&!toggle.dataset.vtgAccountToggleReady){toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));items.classList.toggle('closed',!open);});toggle.dataset.vtgAccountToggleReady='true';}
      if(!items.querySelector('.vtg-admin-account-action')){
       const deactivate=document.createElement('button');deactivate.type='button';deactivate.className='vtg-account-action vtg-admin-account-action';deactivate.textContent='Deactivate account';
       const remove=document.createElement('button');remove.type='button';remove.className='vtg-account-action vtg-delete-action vtg-admin-account-action';remove.textContent='Delete account';
