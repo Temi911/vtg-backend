@@ -31,7 +31,9 @@
  async function start(){
   try{
    const ready=window.VTG_AUTH_READY;const auth=ready?await ready:window.VTGAuth;if(!auth?.getCurrent)return;
-   const current=await auth.getCurrent();if(!current?.user)return;
+   // A dashboard must never retain a rendered identity after Supabase ends the session.
+   if(auth.client?.auth?.onAuthStateChange){auth.client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(event==='TOKEN_REFRESHED'&&!session)){document.querySelectorAll('.vtg-sidebar-member-card').forEach(node=>node.remove());document.querySelectorAll('.sidebar>.profile,.side>.profile').forEach(node=>node.remove());location.replace('/signin.html?reason=session-ended');}});}
+   const current=await auth.getCurrent();if(!current?.user){document.querySelectorAll('.vtg-sidebar-member-card').forEach(node=>node.remove());location.replace('/signin.html?reason=session-expired');return;}
    const user=current.user;let p={};
    try{if(auth.client){const result=await auth.client.from('profiles').select('full_name,email,role,avatar_url,avatar_review_status,vtg_user_id').eq('id',user.id).maybeSingle();if(!result.error&&result.data)p=result.data;}}catch(e){console.warn('VTG profile details unavailable; using signed-in account details:',e)}
    const name=p.full_name||user.fullName||user.email||'VTG member',email=p.email||user.email||'',role=(p.role||user.role||'member').replaceAll('_',' ');
