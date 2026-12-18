@@ -96,13 +96,28 @@ Deno.serve(async (req: Request) => {
     return reply({ memberships: result.data ?? [] });
   }
 
-  if (profile.role !== "admin" || !profile.is_active || profile.account_environment !== "staff") {
-    return reply({ error: "Administrator access required" }, 403);
+  // Who may manage staff: the major administrator (all units), managers (all units except the manager unit's
+  // own appointments) and unit administrators (only the unit they administer). Everyone else is refused.
+  const staffAccount = profile.is_active && profile.account_environment === "staff";
+  const isAdmin = staffAccount && profile.role === "admin";
+  let scope = new Set<string>();
+  if (isAdmin) scope = new Set(allowedRoles);
+  else if (staffAccount) {
+    const mine = await admin.from("vtg_workforce_members").select("workspace_role,member_level")
+      .eq("user_id", caller.id).eq("status", "active");
+    if (mine.error) return reply({ error: "Could not verify your staff access" }, 500);
+    const rows = mine.data ?? [];
+    if (rows.some((r) => r.workspace_role === "manager")) scope = new Set(allowedRoles);
+    else for (const r of rows) if (r.member_level === "unit_admin") scope.add(r.workspace_role);
   }
+  if (scope.size === 0) return reply({ error: "Administrator or unit administrator access required" }, 403);
+  const canManage = (role: string) => allowedRoles.has(role) && scope.has(role);
+  const canInvite = (role: string) => canManage(role) && (isAdmin || role !== "manager");
+  const levelOf = (value: unknown) => (value === "unit_admin" ? "unit_admin" : "member");
 
   if (req.method === "GET" && parts[0] === "members") {
     const memberships = await admin.from("vtg_workforce_members")
-      .select("id,user_id,workspace_role,status,invited_by,created_at,updated_at")
+      .select("id,user_id,workspace_role,member_level,status,invited_by,created_at,updated_at")
       .order("created_at", { ascending: false }).limit(300);
     if (memberships.error) return reply({ error: "Could not load staff accounts" }, 500);
     const ids = [...new Set((memberships.data ?? []).map((item) => item.user_id))];
@@ -112,23 +127,50 @@ Deno.serve(async (req: Request) => {
     if (profiles.error) return reply({ error: "Could not load staff identity details" }, 500);
     const byId = new Map((profiles.data ?? []).map((item) => [item.id, item]));
     const rows = (memberships.data ?? [])
-      .filter((item) => byId.get(item.user_id)?.account_environment === "staff")
+      .filter((item) => byId.get(item.user_id)?.account_environment === "staff" && scope.has(item.workspace_role))
       .map((item) => ({ ...item, profile: byId.get(item.user_id) }));
     return reply({ members: rows });
   }
 
   if (req.method === "GET") {
     const result = await admin.from("vtg_workforce_invitations")
-      .select("id,email,workspace_role,status,invited_by,expires_at,accepted_at,created_at")
+      .select("id,email,workspace_role,member_level,status,invited_by,expires_at,accepted_at,created_at")
       .order("created_at", { ascending: false }).limit(100);
     if (result.error) return reply({ error: "Could not load invitations" }, 500);
-    return reply({ invitations: result.data ?? [] });
+    return reply({ invitations: (result.data ?? []).filter((item) => scope.has(item.workspace_role)) });
   }
 
-  if (req.method === "PATCH" && parts[0] === "members" && parts.length >= 3) {
+  // Only the major administrator appoints or removes unit administrators.
+  if (req.method === "PATCH" && parts[0] === "members" && parts.length === 4 && parts[3] === "level") {
+    if (!isAdmin) return reply({ error: "Only the major administrator can appoint unit administrators" }, 403);
+    const userId = parts[1], workspaceRole = parts[2];
+    if (!allowedRoles.has(workspaceRole) || !["member", "unit_admin"].includes(body.member_level)) {
+      return reply({ error: "A valid unit and level are required" }, 400);
+    }
+    const changed = await admin.from("vtg_workforce_members")
+      .update({ member_level: body.member_level, updated_at: new Date().toISOString() })
+      .eq("user_id", userId).eq("workspace_role", workspaceRole).eq("status", "active")
+      .select("id,user_id,workspace_role,member_level,status").maybeSingle();
+    if (changed.error) return reply({ error: "Could not change this person's level" }, 500);
+    if (!changed.data) return reply({ error: "Active staff assignment not found" }, 404);
+    await audit(admin, caller.id, "workforce_level_" + body.member_level, "workforce_member", changed.data.id,
+      { user_id: userId, workspace_role: workspaceRole });
+    return reply({ member: changed.data });
+  }
+
+  if (req.method === "PATCH" && parts[0] === "members" && parts.length === 3) {
     const userId = parts[1];
     const workspaceRole = parts[2];
     const status = body.status;
+    if (userId === caller.id) return reply({ error: "You cannot change your own access" }, 403);
+    if (!canManage(workspaceRole)) return reply({ error: "You can only manage people in a unit you administer" }, 403);
+    if (!isAdmin) {
+      const targetRow = await admin.from("vtg_workforce_members").select("member_level")
+        .eq("user_id", userId).eq("workspace_role", workspaceRole).maybeSingle();
+      if (targetRow.data?.member_level === "unit_admin" && !scope.has("manager")) {
+        return reply({ error: "Only a manager or the major administrator can change a unit administrator" }, 403);
+      }
+    }
     if (!allowedRoles.has(workspaceRole) || !["active", "suspended", "removed"].includes(status)) {
       return reply({ error: "A valid staff role and status are required" }, 400);
     }
@@ -159,6 +201,8 @@ Deno.serve(async (req: Request) => {
   }
 
   if (req.method === "PATCH" && parts.length === 1) {
+    const inv = await admin.from("vtg_workforce_invitations").select("workspace_role").eq("id", parts[0]).maybeSingle();
+    if (!inv.data || !canManage(inv.data.workspace_role)) return reply({ error: "Pending invitation not found" }, 404);
     const result = await admin.from("vtg_workforce_invitations")
       .update({ status: "revoked", updated_at: new Date().toISOString() })
       .eq("id", parts[0]).eq("status", "pending")
@@ -178,6 +222,7 @@ Deno.serve(async (req: Request) => {
         new Date(existing.data.expires_at).getTime() <= Date.now()) {
       return reply({ error: "A valid pending invitation was not found" }, 404);
     }
+    if (!canInvite(existing.data.workspace_role)) return reply({ error: "You can only manage invitations for a unit you administer" }, 403);
     const tokenValue = newToken();
     const tokenHash = await hashToken(tokenValue);
     const changed = await admin.from("vtg_workforce_invitations")
@@ -211,7 +256,12 @@ Deno.serve(async (req: Request) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !allowedRoles.has(workspaceRole)) {
       return reply({ error: "A valid email and internal workspace role are required" }, 400);
     }
-    const existingProfile = await admin.from("profiles").select("id,account_environment")
+    if (!canInvite(workspaceRole)) return reply({ error: "You can only add people to a unit you administer" }, 403);
+    if (body.member_level === "unit_admin" && !isAdmin) {
+      return reply({ error: "Only the major administrator can appoint a unit administrator" }, 403);
+    }
+    const memberLevel = levelOf(body.member_level);
+    const existingProfile = await admin.from("profiles").select("id,account_environment,role")
       .eq("email", email).maybeSingle();
     if (existingProfile.error) return reply({ error: "Could not check existing account status" }, 500);
     if (existingProfile.data) {
@@ -224,6 +274,7 @@ Deno.serve(async (req: Request) => {
         workspace_role: workspaceRole,
         status: "active",
         invited_by: caller.id,
+        ...(isAdmin && body.member_level ? { member_level: memberLevel } : {}),
         updated_at: new Date().toISOString(),
       }, { onConflict: "user_id,workspace_role" })
         .select("id,user_id,workspace_role,status").single();
@@ -243,7 +294,7 @@ Deno.serve(async (req: Request) => {
 
     const inviteToken = newToken();
     const created = await admin.from("vtg_workforce_invitations").insert({
-      email, workspace_role: workspaceRole, status: "pending",
+      email, workspace_role: workspaceRole, member_level: memberLevel, status: "pending",
       token_hash: await hashToken(inviteToken), invited_by: caller.id,
       expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     }).select("id,email,workspace_role,status,expires_at").single();

@@ -58,7 +58,7 @@ test('staff dashboards use Supabase account and membership checks', () => {
 
 test('staff invitations are admin-gated and acceptance is bound to a one-time token', () => {
   const edge = read('../supabase/functions/workforce-invitations/index.ts');
-  assert.match(edge, /profile\.role !== "admin"/);
+  assert.match(edge, /profile\.role === "admin"/);assert.match(edge, /Administrator or unit administrator access required/);
   assert.match(edge, /auth\.admin\.inviteUserByEmail/);
   assert.match(edge, /p_token_hash/);
   assert.match(edge, /parts\[0\] === "accept"/);

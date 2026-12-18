@@ -3,6 +3,42 @@
 'use strict';
 function fallbackCore(){
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Safe, lightweight Markdown for chat bubbles. Text is escaped before formatting is applied. */
+function inlineMarkdown(value){
+ let s=esc(value);
+ s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+ s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+ s=s.replace(/__([^_]+)__/g,'<u>$1</u>');
+ s=s.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g,'$1<em>$2</em>');
+ return s;
+}
+function markdown(value){
+ const lines=String(value??'').replace(/\r/g,'').split('\n'),out=[];
+ let paragraph=[],listType='',items=[],tableHeaders=[],tableItems=[];
+ const flushP=()=>{if(paragraph.length){out.push('<p>'+paragraph.map(inlineMarkdown).join('<br>')+'</p>');paragraph=[];}};
+ const flushL=()=>{if(items.length){out.push('<'+listType+'>'+items.map(x=>'<li>'+inlineMarkdown(x)+'</li>').join('')+'</'+listType+'>');items=[];listType='';}};
+ const flushT=()=>{if(tableItems.length){out.push('<ul>'+tableItems.map(row=>'<li>'+tableHeaders.map((h,i)=>'<strong>'+inlineMarkdown(h)+':</strong> '+inlineMarkdown(row[i]||'')).join('; ')+'</li>').join('')+'</ul>');}tableHeaders=[];tableItems=[];};
+ for(const line of lines){
+  const s=line.trim();
+  if(!s){flushP();flushL();flushT();continue;}
+  if(s.startsWith('|')&&s.endsWith('|')){
+   flushP();flushL();
+   const cells=s.split('|').slice(1,-1).map(cell=>cell.trim());
+   if(cells.every(cell=>/^:?-{3,}:?$/.test(cell)))continue;
+   if(!tableHeaders.length)tableHeaders=cells;else tableItems.push(cells);
+   continue;
+  }
+  flushT();
+  const h=s.match(/^(#{1,3})\s+(.+)$/);
+  if(h){flushP();flushL();const n=h[1].length;out.push('<h'+n+'>'+inlineMarkdown(h[2])+'</h'+n+'>');continue;}
+  const bullet=s.match(/^(?:[-*•])\s+(.+)$/);
+  const numbered=s.match(/^\d+[.)]\s+(.+)$/);
+  if(bullet||numbered){flushP();const type=numbered?'ol':'ul';if(listType&&listType!==type)flushL();listType=type;items.push((bullet||numbered)[1]);continue;}
+  flushL();paragraph.push(s);
+ }
+ flushP();flushL();flushT();
+ return out.join('');
+}
  const icons={send:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>'};
  function renderStream(stream,msgs,emptyText,onEdit){
   stream.replaceChildren();
@@ -13,7 +49,7 @@ function fallbackCore(){
    const row=document.createElement('div');row.className='vtg-wa-row '+(msg.mine?'is-self':'is-other')+(key!==previous?' first':'');row.dataset.tone=msg.ai?'ai':'0';
    const bubble=document.createElement('div');bubble.className='vtg-wa-bubble';
    if(!msg.mine&&key!==previous){const name=document.createElement('span');name.className='vtg-wa-name';name.textContent=msg.name||'VTG AI';bubble.append(name);}
-   const body=document.createElement('div');body.className='vtg-wa-text';body.textContent=msg.text||'';bubble.append(body);
+   const body=document.createElement('div');body.className='vtg-wa-text';body.innerHTML=markdown(msg.text||'');bubble.append(body);
    const meta=document.createElement('span');meta.className='vtg-wa-meta';meta.textContent=new Date(msg.at||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});bubble.append(meta);
    if(msg.mine&&msg.editable&&typeof onEdit==='function'){const edit=document.createElement('button');edit.type='button';edit.className='vtg-wa-edit';edit.textContent='Edit';edit.addEventListener('click',()=>onEdit(msg));bubble.append(edit);}
    row.append(bubble);stream.append(row);previous=key;

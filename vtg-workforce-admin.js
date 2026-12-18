@@ -44,9 +44,10 @@
       let actions='';
       if(status==='active')actions='<button class="btn" type="button" data-member-action="suspend" data-user="'+esc(item.user_id)+'" data-role="'+esc(item.workspace_role)+'">Suspend</button>';
       else if(status==='suspended'||status==='removed')actions='<button class="btn" type="button" data-member-action="activate" data-user="'+esc(item.user_id)+'" data-role="'+esc(item.workspace_role)+'">Reactivate</button>';
+      if(status==='active'&&item.workspace_role!=='manager')actions+=item.member_level==='unit_admin'?' <button class="btn" type="button" data-member-action="demote" data-user="'+esc(item.user_id)+'" data-role="'+esc(item.workspace_role)+'">Remove unit admin</button>':' <button class="btn" type="button" data-member-action="promote" data-user="'+esc(item.user_id)+'" data-role="'+esc(item.workspace_role)+'">Make unit admin</button>';
       if(status!=='removed')actions+=' <button class="btn" type="button" data-member-action="remove" data-user="'+esc(item.user_id)+'" data-role="'+esc(item.workspace_role)+'">Remove</button>';
       const portrait=profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="" loading="lazy" style="width:32px;height:32px;object-fit:cover;border-radius:50%;flex:none">':'<span style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#f1e4e2;color:#702a30;font-weight:800;flex:none">'+esc(String(profile.full_name||'S').trim().slice(0,1).toUpperCase())+'</span>';
-      return '<tr><td><span style="display:inline-flex;align-items:center;gap:9px">'+portrait+'<strong>'+esc(profile.full_name||'—')+'</strong></span></td><td>'+esc(profile.email||'—')+'</td><td>'+esc(roles[item.workspace_role]||item.workspace_role)+'</td><td>'+esc(status)+'</td><td>'+esc(profile.is_active===false?'Inactive':'Active')+'</td><td>'+actions+'</td></tr>';
+      return '<tr><td><span style="display:inline-flex;align-items:center;gap:9px">'+portrait+'<strong>'+esc(profile.full_name||'—')+'</strong></span></td><td>'+esc(profile.email||'—')+'</td><td>'+esc(roles[item.workspace_role]||item.workspace_role)+(item.member_level==='unit_admin'?' <strong>(Unit admin)</strong>':'')+'</td><td>'+esc(status)+'</td><td>'+esc(profile.is_active===false?'Inactive':'Active')+'</td><td>'+actions+'</td></tr>';
     }).join('');
   }
   async function load(){
@@ -104,6 +105,13 @@
       const action=memberButton.dataset.memberAction,user=memberButton.dataset.user,role=memberButton.dataset.role;
       const status=action==='activate'?'active':action==='suspend'?'suspended':'removed';
       if(action==='remove'&&!confirm('Remove this staff workspace assignment?'))return;
+      if(action==='promote'||action==='demote'){
+        if(action==='promote'&&!confirm('Make this person an administrator of their unit? They will be able to assign work and manage people in that unit only.'))return;
+        memberButton.disabled=true;
+        try{await api('/members/'+encodeURIComponent(user)+'/'+encodeURIComponent(role)+'/level','PATCH',{member_level:action==='promote'?'unit_admin':'member'});message(action==='promote'?'Unit administrator appointed.':'Unit administrator removed.','success');await load();}
+        catch(error){message(error.message,'error');memberButton.disabled=false;}
+        return;
+      }
       memberButton.disabled=true;
       try{
         await api('/members/'+encodeURIComponent(user)+'/'+encodeURIComponent(role),'PATCH',{status});

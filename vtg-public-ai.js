@@ -20,6 +20,7 @@
     '.vtgpa-log{flex:1;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:9px;background:var(--vp-alt)}',
     '.vtgpa-m{max-width:88%;padding:9px 11px;border-radius:12px;white-space:pre-wrap;word-break:break-word}',
     '.vtgpa-m.bot{align-self:flex-start;background:var(--vp-surface);color:var(--vp-ink);border:1px solid var(--vp-line)}',
+    '.vtgpa-m.md{white-space:normal}.vtgpa-m.md p{margin:0 0 8px;line-height:1.55}.vtgpa-m.md p:last-child{margin-bottom:0}.vtgpa-m.md ul,.vtgpa-m.md ol{margin:4px 0 8px;padding-left:20px}.vtgpa-m.md li{margin:2px 0}.vtgpa-m.md h1,.vtgpa-m.md h2,.vtgpa-m.md h3{margin:8px 0 4px;font-size:14px}.vtgpa-m.md code{background:var(--vp-alt);padding:1px 4px;border-radius:4px;font-size:12.5px}',
     '.vtgpa-m.me{align-self:flex-end;background:var(--vp-accent);color:#fff}',
     '.vtgpa-card{align-self:stretch;max-width:100%;background:var(--vp-surface);border:1px solid var(--vp-line);border-left:4px solid var(--vp-accent);border-radius:12px;padding:11px 12px}',
     '.vtgpa-card h4{margin:0 0 6px;font-size:14px;color:var(--vp-ink)}.vtgpa-card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}.vtgpa-card dt{color:var(--vp-muted)}.vtgpa-card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.vtgpa-card dl.wide{grid-template-columns:1fr}.vtgpa-card dl.wide dd{text-align:left;margin-bottom:5px}',
@@ -38,6 +39,43 @@
   ].join('');
   var st = document.createElement('style'); st.id = 'vtg-public-ai-css'; st.textContent = css; document.head.appendChild(st);
 
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+/* Safe, lightweight Markdown for chat bubbles. Text is escaped before formatting is applied. */
+function inlineMarkdown(value){
+ let s=esc(value);
+ s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+ s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+ s=s.replace(/__([^_]+)__/g,'<u>$1</u>');
+ s=s.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g,'$1<em>$2</em>');
+ return s;
+}
+function markdown(value){
+ const lines=String(value??'').replace(/\r/g,'').split('\n'),out=[];
+ let paragraph=[],listType='',items=[],tableHeaders=[],tableItems=[];
+ const flushP=()=>{if(paragraph.length){out.push('<p>'+paragraph.map(inlineMarkdown).join('<br>')+'</p>');paragraph=[];}};
+ const flushL=()=>{if(items.length){out.push('<'+listType+'>'+items.map(x=>'<li>'+inlineMarkdown(x)+'</li>').join('')+'</'+listType+'>');items=[];listType='';}};
+ const flushT=()=>{if(tableItems.length){out.push('<ul>'+tableItems.map(row=>'<li>'+tableHeaders.map((h,i)=>'<strong>'+inlineMarkdown(h)+':</strong> '+inlineMarkdown(row[i]||'')).join('; ')+'</li>').join('')+'</ul>');}tableHeaders=[];tableItems=[];};
+ for(const line of lines){
+  const s=line.trim();
+  if(!s){flushP();flushL();flushT();continue;}
+  if(s.startsWith('|')&&s.endsWith('|')){
+   flushP();flushL();
+   const cells=s.split('|').slice(1,-1).map(cell=>cell.trim());
+   if(cells.every(cell=>/^:?-{3,}:?$/.test(cell)))continue;
+   if(!tableHeaders.length)tableHeaders=cells;else tableItems.push(cells);
+   continue;
+  }
+  flushT();
+  const h=s.match(/^(#{1,3})\s+(.+)$/);
+  if(h){flushP();flushL();const n=h[1].length;out.push('<h'+n+'>'+inlineMarkdown(h[2])+'</h'+n+'>');continue;}
+  const bullet=s.match(/^(?:[-*•])\s+(.+)$/);
+  const numbered=s.match(/^\d+[.)]\s+(.+)$/);
+  if(bullet||numbered){flushP();const type=numbered?'ol':'ul';if(listType&&listType!==type)flushL();listType=type;items.push((bullet||numbered)[1]);continue;}
+  flushL();paragraph.push(s);
+ }
+ flushP();flushL();flushT();
+ return out.join('');
+}
   function h(tag, attrs, kids) {
     var e = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); });
@@ -80,7 +118,7 @@
     var wait = say('bot', 'Thinking…');
     post('/api/ai/public-chat', { message: q, history: history.slice(-12) }).then(function (r) {
       var a = (r.data && r.data.reply) || (r.data && r.data.error && r.data.error.message) || 'I could not answer just now. Please try again.';
-      wait.textContent = a; history.push({ role: 'assistant', content: a });
+      wait.className = 'vtgpa-m bot md'; wait.replaceChildren.apply(wait, new DOMParser().parseFromString(markdown(a), 'text/html').body.childNodes); history.push({ role: 'assistant', content: a });
       asked += 1;
       if (r.data && r.data.cta) { nudged = true; cta({ text: 'Ready to do this for real? Create a free VTG account and the VTG AI in your dashboard can prepare it for you to confirm.', href: r.data.cta.href, label: r.data.cta.label }); }
       else if (asked >= 3 && !nudged) { nudged = true; cta(CTA_DEFAULT); }

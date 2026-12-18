@@ -27,3 +27,19 @@ test('e-mail logo is centred in the shared template',()=>{
  assert.match(read('supabase/functions/_shared/vtg-email-template.ts'),/border:0;margin:0 auto">/);
  for(const f of fs.readdirSync(path.join(root,'supabase/email-templates')).filter(x=>x.endsWith('.html')))assert.match(read('supabase/email-templates/'+f),/margin:0 auto/,f);
 });
+
+test('invitation function lets unit admins manage only their own unit and reserves appointments for the major admin',()=>{
+ const f=read('supabase/functions/workforce-invitations/index.ts');
+ assert.match(f,/const canManage = /);assert.match(f,/const canInvite = /);
+ assert.match(f,/Only the major administrator can appoint a unit administrator/);
+ assert.match(f,/parts\[3\] === "level"/);assert.match(f,/if \(!isAdmin\) return reply/);
+ assert.match(f,/member_level: memberLevel/);
+ assert.match(read('vtg-workforce-admin.js'),/Make unit admin/);
+});
+test('chat replies from VTG AI are shown as formatted text, never raw markdown, and stay escaped',()=>{
+ for(const f of ['vtg-public-ai.js','vtg-dashboard-chat.js']){const s=read(f);assert.match(s,/function markdown\(/,f);assert.match(s,/innerHTML\s*=\s*markdown\(|parseFromString\(markdown\(/,f);}
+ const sandbox={};vm.createContext(sandbox);
+ const src=read('vtg-public-ai.js');const a=src.indexOf('/* Safe, lightweight Markdown');const b=src.indexOf('function h(tag');
+ vm.runInContext("var esc=function(v){return String(v==null?'':v).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]})};"+src.slice(a,b)+";this.out=markdown('**Hi** <img src=x onerror=1>\\n- a\\n- b')",sandbox);
+ assert.match(sandbox.out,/<strong>Hi<\/strong>/);assert.match(sandbox.out,/<li>a<\/li>/);assert.doesNotMatch(sandbox.out,/<img/);
+});
