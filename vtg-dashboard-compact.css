@@ -255,3 +255,33 @@ html body .sidebar :is(.groupBtn,.nav-btn,.navbtn,.navgroup-toggle,.items a):foc
     overscroll-behavior:contain!important;
   }
 }
+
+
+/* Keep the dashboard title/header clear of the profile block; extend the rail to the screen bottom. */
+@media(min-width:791px){
+  html body :is(.app,.layout) > :is(.sidebar,.side,aside.sidebar){
+    top:76px!important;
+    bottom:0!important;
+    height:calc(117.64705882dvh - 76px)!important;
+    min-height:calc(117.64705882dvh - 76px)!important;
+    max-height:calc(117.64705882dvh - 76px)!important;
+    box-sizing:border-box!important;
+    padding-top:12px!important;
+    padding-bottom:16px!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+  }
+  html body :is(.app,.layout) > :is(.sidebar,.side,aside.sidebar) .vtg-sidebar-member-card{
+    position:relative!important;
+    z-index:2!important;
+    margin-top:0!important;
+    flex-shrink:0!important;
+    scroll-margin-top:8px!important;
+  }
+  html body :is(.app,.layout) > :is(.sidebar,.side,aside.sidebar) :is(nav,.nav){
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+    padding-bottom:12px!important;
+  }
+}
