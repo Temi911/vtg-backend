@@ -35,6 +35,8 @@
     [/overview|dashboard|command centre|workspace$/, 'grid'],
     [/tasks|checklist/, 'tasks'],
     [/handoff|approval|negotiat|shared trade desk|trade desk|swap/, 'swap'],
+    [/trade operations|operations/, 'swap'],
+    [/reports? ?& ?audit|audit log|reports/, 'chart'],
     [/verif|complian|trust|risk|audit|security|quality|kyc/, 'shield'],
     [/payment|wallet|finance|commission|fx|₦|trade finance/, 'card'],
     [/analytic|report|portfolio|intelligence|activity|growth|sell & grow/, 'chart'],

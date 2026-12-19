@@ -234,7 +234,7 @@ html body .sidebar :is(.groupBtn,.nav-btn,.navbtn,.navgroup-toggle,.items a):foc
   html body .side .vtg-sidebar-member-card .vtg-smc-user-id,
   html body .side .vtg-sidebar-member-card .vtg-smc-name,
   html body .side .vtg-sidebar-member-card .vtg-smc-meta{
-    grid-column:2!important;
+    grid-column:2!important;width:auto!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
     width:100%!important;
     max-width:100%!important;
     text-align:left!important;
@@ -283,5 +283,39 @@ html body .sidebar :is(.groupBtn,.nav-btn,.navbtn,.navgroup-toggle,.items a):foc
     min-height:0!important;
     overflow-y:auto!important;
     padding-bottom:12px!important;
+  }
+}
+
+
+/* FINAL LAYOUT (supersedes the earlier layers above).
+   The left rail is fixed to the screen, so the page content must sit in the second column beside it; the
+   header runs across the top, the rail starts under it and reaches the bottom of the screen, and the page
+   scrolls normally. Heights are never expressed in vh, so the 25% zoom cannot leave a gap at the bottom. */
+@media(min-width:791px){
+  html{--vtg-top:70px}
+  html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+  html body{width:100%!important;max-width:100%!important;min-height:100vh!important}
+  html body :is(.app,.layout){
+    width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+    display:grid!important;
+    grid-template-columns:var(--vtg-sidebar-width,246px) minmax(0,1fr)!important;
+    height:auto!important;min-height:100vh!important;overflow:visible!important;
+  }
+  html body :is(.app,.layout) > :is(.main,.content,.workspace){
+    grid-column:2!important;
+    height:auto!important;min-height:0!important;overflow:visible!important;
+    padding-top:var(--vtg-top)!important;
+  }
+  html body :is(.app,.layout) > :is(.sidebar,.side,aside.sidebar){
+    position:fixed!important;
+    top:var(--vtg-top)!important;bottom:0!important;left:0!important;right:auto!important;
+    width:var(--vtg-sidebar-width,246px)!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+  }
+  html body :is(.app,.layout) :is(.main,.content) :is(.content,.page,.view){max-width:100%!important;min-width:0!important}
+  html body :is(.app,.layout) .topbar{
+    position:fixed!important;top:0!important;left:0!important;right:0!important;
+    height:var(--vtg-top)!important;min-height:0!important;z-index:120!important;box-sizing:border-box!important;
   }
 }
