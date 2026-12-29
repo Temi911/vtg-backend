@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><script src="/vtg-lang.js?v=20261129-lang-4"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Payment confirmation | VTG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vtg-shell.css?v=20261128-contrast-1">
+<link rel="stylesheet" href="/vtg-flow.css?v=20261031-1">
+<script>try{var p=localStorage.getItem('vtg-theme-preference');document.documentElement.setAttribute('data-theme',p==='dark'||(p!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="/vtg-type.css"><link rel="stylesheet" href="/vtg-loader.css?v=20261212-v-orbit-1"><script src="/vtg-loader.js?v=20261212-v-orbit-2"></script></head>
+<body class="flow">
+<div class="flow-top"></div>
+<div class="flow-bar"><div class="vs-wrap"><a href="/frontend-v3.html" aria-label="Vintage Trade Global home"><img src="/assets/vtg-logo.svg" alt="Vintage Trade Global"></a><a class="back" href="/frontend-v3.html">Back to site</a></div></div>
+<main class="flow-main" id="main"><div class="vs-banner"><figure><img src="https://images.pexels.com/photos/4199524/pexels-photo-4199524.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Making a payment with a smartphone" loading="lazy" onerror="this.closest('.vs-banner').remove()"><figcaption>Payment confirmation</figcaption></figure></div><div class="flow-card center"><h1>Payment confirmation</h1><p id="msg" class="muted" role="status">Processing payment confirmation…</p><div class="actions" style="justify-content:center"><a id="go" class="btn primary" href="/buyer-dashboard.html" style="display:none">Back to my orders</a></div></div></main>
+<script src="/vtg-supabase-auth.js?v=20261115-uid-1"></script>
+<script>(async function(){const msg=document.querySelector('#msg'),go=document.querySelector('#go');const params=new URLSearchParams(location.search),ref=params.get('reference')||params.get('trxref');go.style.display='inline-block';
+if(!ref){msg.textContent='The payment reference is missing. Please contact VTG support.';return}
+try{const auth=await window.VTG_AUTH_READY;const {data:s}=await auth.client.auth.getSession();if(!s.session){msg.textContent='Please sign back into VTG to verify this payment.';return}
+for(let i=0;i<4;i++){const {data,error}=await auth.client.functions.invoke('vtg-payments/verify',{body:{reference:ref}});if(error||data?.error){msg.textContent=(data&&data.error)||'We could not verify the payment yet. If you were charged, contact VTG support with reference '+ref+'.';return}
+if(data.paid){msg.innerHTML='<b>Payment verified successfully.</b><br>Your order has been updated. Reference: '+ref.replace(/[<>&"']/g,'');return}
+msg.textContent='Waiting for the bank to confirm the payment…';await new Promise(r=>setTimeout(r,3000))}
+msg.textContent='The payment is not confirmed yet. Please refresh this page in a moment; you are not charged twice.'}catch(e){msg.textContent='We could not verify the payment right now. Please refresh this page.'}})();</script>
+</body>
+</html>
