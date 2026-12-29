@@ -22,6 +22,8 @@ async function load(){
   client=client||await getClient();
   const {data:orders,error}=await client.from('trade_orders').select('id,reference,status,quantity,unit_price,currency,incoterm,origin_port,destination_port,created_at,supplier_id,closed_at,delivery_confirmed_by,supplier:profiles!trade_orders_supplier_id_fkey(full_name),product:products(name)').eq('buyer_id',buyerId).order('created_at',{ascending:false}).limit(100);
   if(error)throw error;if(!orders?.length){host.innerHTML='<div class="empty">No orders have been created for this buyer account yet. An accepted supplier quotation can create a linked trade order.</div>';return;}
+  const payRes=await client.from('vtg_payments').select('id,purpose,order_id,description,amount_ngn,status,provider_reference,paid_at').eq('buyer_id',buyerId).order('created_at',{ascending:false});
+  const pays=payRes.error?[]:(payRes.data||[]);
   const cards=await Promise.all(orders.map(async o=>{
    const [sr,mr]=await Promise.all([
     client.from('shipments').select('id,carrier,tracking_number,container_number,origin_port,destination_port,current_location,status,progress_percent,estimated_arrival,created_at').eq('order_id',o.id).order('created_at',{ascending:false}).limit(10),
@@ -45,10 +47,13 @@ async function load(){
    const milestoneHtml=awaitingQuote?'<p class="small muted" style="margin:9px 0 0">Order milestones begin after a supplier quotation is accepted and the trade order is confirmed.</p>':renderMilestones(mr.data||[]);
    const supplierMarkedDelivered=(mr.data||[]).some(m=>m.milestone==='delivered'&&m.created_by===o.supplier_id);
    const closeAction=!o.closed_at&&supplierMarkedDelivered?'<div class="notice" style="margin-top:12px"><strong>Goods marked as delivered</strong><p class="small">Confirm that you have received the goods to close this trade deal.</p><button class="btn primary" type="button" data-confirm-delivery="'+esc(o.id)+'">Confirm receipt & close deal</button></div>':o.closed_at?'<div class="notice" style="margin-top:12px"><strong>Deal closed</strong><p class="small">Buyer confirmed delivery on '+esc(date(o.closed_at,true))+'</p></div>':'';
+   const naira=n=>'NGN '+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+   const orderPay=pays.filter(x=>x.purpose==='order'&&x.order_id===o.id);const paidRow=orderPay.find(x=>x.status==='paid');
+   const payAction=awaitingQuote||status==='cancelled'?'':paidRow?'<div class="notice" style="margin-top:12px"><strong>Payment received</strong><p class="small">'+esc(naira(paidRow.amount_ngn))+' paid on '+esc(date(paidRow.paid_at,true))+' · Ref '+esc(paidRow.provider_reference||'')+'</p></div>':'<div class="notice" style="margin-top:12px"><strong>Payment due</strong><p class="small">Pay securely with card, bank transfer or USSD through Paystack. VTG records the payment only after Paystack confirms it.</p><button class="btn primary" type="button" data-pay-order="'+esc(o.id)+'">Pay with Paystack</button></div>';
    const shipmentHtml=shipCards.length?shipCards.join(''):awaitingQuote?'<p class="small muted" style="margin:9px 0 0">Shipment tracking becomes relevant after the supplier quotation is accepted and a shipment is recorded.</p>':'<p class="small muted" style="margin:9px 0 0">No logistics-service shipment record is linked to this order yet. Shipment progress is not inferred from order status or trade assumptions.</p>';
    return '<article class="record-card"><div class="record-top"><div><strong>'+esc(title)+'</strong><p class="small muted">'+esc(o.supplier?.full_name||'Supplier')+' · '+esc(date(o.created_at,false))+'</p>'+(o.product?.name?'<p class="small muted">'+esc(o.product.name)+'</p>':'')+'</div><span class="chip">'+esc(statusLabel)+'</span></div>'+
    '<p style="margin:8px 0"><b>Quantity:</b> '+qty.toLocaleString()+' · <b>'+(awaitingQuote?'Quotation status:':'Order value:')+'</b> '+valueLabel+' · <b>Incoterm:</b> '+esc(o.incoterm||'Not specified')+'</p>'+
-   '<p class="small muted"><b>Order route:</b> '+esc(o.origin_port||'Origin not recorded')+' → '+esc(o.destination_port||'Destination not recorded')+'</p>'+milestoneHtml+shipmentHtml+closeAction+'</article>';
+   '<p class="small muted"><b>Order route:</b> '+esc(o.origin_port||'Origin not recorded')+' → '+esc(o.destination_port||'Destination not recorded')+'</p>'+milestoneHtml+shipmentHtml+payAction+closeAction+'</article>';
   }));
   host.innerHTML=cards.join('');
  }catch(e){host.innerHTML='<div class="empty">Could not load account-linked orders. '+esc(e.message||'Supabase request failed')+' <button class="btn" type="button" id="retrySupabaseOrders">Try again</button></div>';$('retrySupabaseOrders')?.addEventListener('click',load);}
@@ -63,6 +68,11 @@ window.VTGBuyerOrders={load,refresh:load};
 document.addEventListener('DOMContentLoaded',()=>{
  $('refreshLiveOrders')?.addEventListener('click',load);
  $('liveOrdersRows')?.addEventListener('click',async event=>{
+  const pay=event.target.closest('[data-pay-order]');
+  if(pay){pay.disabled=true;const old=pay.textContent;pay.textContent='Opening secure checkout…';
+   try{client=client||await getClient();const {data,error}=await client.functions.invoke('vtg-payments/initialize',{body:{orderId:pay.dataset.payOrder}});if(error)throw error;if(data?.error)throw new Error(data.error);if(data?.paid){await load();return;}if(!data?.authorizationUrl)throw new Error('Checkout could not be opened.');location.assign(data.authorizationUrl);}
+   catch(e){pay.disabled=false;pay.textContent=old;const note=document.createElement('p');note.className='small';note.textContent=e.message||'Could not start payment.';pay.insertAdjacentElement('afterend',note);}
+   return;}
   const button=event.target.closest('[data-confirm-delivery]');if(!button)return;
   if(!window.confirm('Confirm that the goods for this order have been received? This will close the trade deal.'))return;
   button.disabled=true;
