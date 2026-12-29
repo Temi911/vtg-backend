@@ -67,7 +67,31 @@ html[data-theme="dark"] .searchRow input{background:#091219;color:var(--text);bo
    <div id="globeViz" class="globeCanvas"></div><div class="globeFallback" id="globeFallback"><div><strong>Interactive globe could not load.</strong><p>Use the location directory below to explore public trade hubs.</p><a class="btn" href="#location-directory">Browse locations</a></div></div>
    <div class="globeLegend"><span class="legendItem"><span class="legendDot"></span> Trade hubs</span><span class="legendItem"><span class="legendDot port"></span> Ports & logistics</span><span class="legendItem"><span class="legendDot route"></span> Illustrative corridors</span></div>
   </div>
-  <article class="selectedHub" id="selectedHub" aria-live="polite" hidden><div class="selectedHubPhotoFrame"><img id="selectedHubPhoto" alt="Verified photo of selected port or airport" hidden><div id="selectedHubPhotoStatus" class="photoStatus" role="status">Select a facility on the globe or map to load its verified photo.</div></div><div class="selectedHubCopy"><div class="hubMeta" id="selectedHubType">Selected trade hub</div><h3 id="selectedHubName">Tin Can Island Port</h3><p id="selectedHubDescription">Select any hub to see its public facility details.</p><div class="hubDetailGrid" id="selectedHubDetail"><div class="hubDetailStat"><span>Location</span><strong>Lagos, Nigeria</strong></div><div class="hubDetailStat"><span>Facility type</span><strong>Sea port</strong></div></div></div></article>
+  <section class="routePlanner" id="routePlanner" aria-label="Trade route planner">
+ <div class="rpHead"><div><span class="eyebrow">Route planner</span><h2>Plan a China → Nigeria route</h2></div><p>Choose where the goods leave and where they arrive. The globe and the map draw the corridor and give an indicative distance and transit time.</p></div>
+ <form class="rpForm" id="rpForm" autocomplete="off">
+  <label class="rpField"><span>Origin (China)</span><select id="rpOrigin"></select></label>
+  <label class="rpField"><span>Destination (Nigeria)</span><select id="rpDest"></select></label>
+  <label class="rpField rpMode"><span>Mode</span><select id="rpMode"><option value="sea">Sea freight</option><option value="air">Air freight</option></select></label>
+  <button type="submit" class="btn primary" id="rpGo">Show route</button>
+ </form>
+ <div class="rpResult" id="rpResult" role="status" aria-live="polite" hidden>
+  <div class="rpStat"><span>From</span><strong id="rpFrom">—</strong></div>
+  <div class="rpStat"><span>To</span><strong id="rpTo">—</strong></div>
+  <div class="rpStat"><span>Distance</span><strong id="rpDist">—</strong></div>
+  <div class="rpStat"><span>Indicative transit</span><strong id="rpTime">—</strong></div>
+ </div>
+ <p class="mapNote">Indicative only: great-circle distance with a sea or air allowance. This is not a freight quote, a schedule or a live vessel position.</p>
+</section>
+<style>
+html[data-theme] .routePlanner{max-width:1180px;margin:18px auto 0;padding:20px 22px;border:1px solid var(--vs-line);border-radius:18px;background:var(--vs-paper);color:var(--vs-ink)}
+html[data-theme] .rpHead{display:flex;gap:18px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}.rpHead h2{margin:4px 0 0;font-size:22px}.rpHead p{margin:0;max-width:520px;color:var(--vs-muted)}
+.rpForm{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.4fr) minmax(0,.7fr) auto;gap:12px;align-items:end;margin-top:16px}
+.rpField{display:grid;gap:6px;font-weight:700;font-size:12px}.rpField select{min-height:44px;padding:0 12px;border:1px solid var(--vs-line-2,var(--vs-line));border-radius:12px;background:var(--vs-paper);color:var(--vs-ink);font:600 14px Manrope,Arial,sans-serif}
+.rpResult{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.rpStat{padding:12px 14px;border:1px solid var(--vs-line);border-radius:12px}.rpStat span{display:block;font-size:11px;font-weight:700;color:var(--vs-muted);text-transform:uppercase;letter-spacing:.06em}.rpStat strong{display:block;margin-top:4px;font-size:15px;line-height:1.3}
+@media(max-width:860px){.rpForm{grid-template-columns:1fr 1fr}.rpForm .btn{grid-column:1/-1}.rpResult{grid-template-columns:1fr 1fr}}
+</style>
+<article class="selectedHub" id="selectedHub" aria-live="polite" hidden><div class="selectedHubPhotoFrame"><img id="selectedHubPhoto" alt="Verified photo of selected port or airport" hidden><div id="selectedHubPhotoStatus" class="photoStatus" role="status">Select a facility on the globe or map to load its verified photo.</div></div><div class="selectedHubCopy"><div class="hubMeta" id="selectedHubType">Selected trade hub</div><h3 id="selectedHubName">Tin Can Island Port</h3><p id="selectedHubDescription">Select any hub to see its public facility details.</p><div class="hubDetailGrid" id="selectedHubDetail"><div class="hubDetailStat"><span>Location</span><strong>Lagos, Nigeria</strong></div><div class="hubDetailStat"><span>Facility type</span><strong>Sea port</strong></div></div></div></article>
   <p class="mapNote">Public geography and illustrative routes only. Routes are not live vessel positions or proof of a shipment's current location.</p>
  </div>
 </section>
@@ -194,7 +218,7 @@ function init(){
     .pointsData(hubs.concat(window.VTGPortGallery?window.VTGPortGallery.globePoints():[])).pointLat('lat').pointLng('lng').pointColor('color').pointAltitude(.018).pointRadius(d=>d.r||(d.type==='Sea port' ? .06 : .05))
     .pointLabel(()=>'')
     .arcsData(arcs).arcStartLat('startLat').arcStartLng('startLng').arcEndLat('endLat').arcEndLng('endLng')
-    .arcColor('color').arcDashLength(.55).arcDashGap(2.2).arcDashAnimateTime(2800).arcStroke(.55)
+    .arcColor('color').arcDashLength(d=>d.route?1:.55).arcDashGap(d=>d.route?0:2.2).arcDashAnimateTime(d=>d.route?0:2800).arcStroke(d=>d.route?.9:.55).arcAltitude(d=>d.route?.28:null)
     .onPointClick(d=>{if(d.place){window.VTGPortGallery.zoomOpen(d.place,{globe,map:atlasMap});}else{selectAtlasHub(d,'globe');openHubGallery(d,{globe,map:atlasMap});}});
    globe.width(el.clientWidth).height(el.clientHeight);
    globe.pointOfView({lat:18,lng:55,altitude:2.25},0);
@@ -206,6 +230,46 @@ function init(){
    window.VTGSpace.attach(globe,el);
   }catch(e){console.error('VTG Trade Atlas globe failed to initialize:',e);document.getElementById('globeFallback').style.display='flex';}
  }else{console.error('VTG Trade Atlas globe library did not load.');document.getElementById('globeFallback').style.display='flex';}
+
+ /* ---- Route planner: China origin -> Nigeria destination, drawn on the globe and the map ---- */
+ (function(){
+  const $=id=>document.getElementById(id);
+  const originSel=$('rpOrigin'),destSel=$('rpDest'),modeSel=$('rpMode');
+  if(!originSel||!destSel)return;
+  const isSea=h=>h.type==='Sea port';
+  const mode=()=>modeSel.value;
+  const pool=(country)=>hubs.filter(h=>h.country===country&&(mode()==='air'?!isSea(h):isSea(h))&&!/CARGO/.test(h.code||''));
+  const fill=(sel,list,pref)=>{const cur=sel.value;sel.innerHTML=list.map(h=>'<option value="'+escapeHTML(h.id)+'">'+escapeHTML(h.name)+' — '+escapeHTML(h.city)+'</option>').join('');sel.value=list.some(h=>h.id===cur)?cur:(list.find(h=>h.id===pref)||list[0]||{}).id||''};
+  const refill=()=>{fill(originSel,pool('China'),mode()==='air'?'cn-can':'cn-nansha');fill(destSel,pool('Nigeria'),mode()==='air'?'ng-los':'ng-tin')};
+  const rad=x=>x*Math.PI/180;
+  const gcKm=(a,b)=>{const dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng),q=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q))};
+  const gcPoints=(a,b,n)=>{const f=[rad(a.lat),rad(a.lng)],t=[rad(b.lat),rad(b.lng)];const d=2*Math.asin(Math.sqrt(Math.sin((f[0]-t[0])/2)**2+Math.cos(f[0])*Math.cos(t[0])*Math.sin((f[1]-t[1])/2)**2));const out=[];for(let i=0;i<=n;i++){const k=i/n,A=Math.sin((1-k)*d)/Math.sin(d),B=Math.sin(k*d)/Math.sin(d);const x=A*Math.cos(f[0])*Math.cos(f[1])+B*Math.cos(t[0])*Math.cos(t[1]),y=A*Math.cos(f[0])*Math.sin(f[1])+B*Math.cos(t[0])*Math.sin(t[1]),z=A*Math.sin(f[0])+B*Math.sin(t[0]);out.push([Math.atan2(z,Math.sqrt(x*x+y*y))*180/Math.PI,Math.atan2(y,x)*180/Math.PI])}return out};
+  let routeLayers=[];
+  const draw=(o,d)=>{
+   const m=mode();document.body.classList.add('rp-active');
+   if(globe){const base=arcs.filter(x=>!x.route);globe.arcsData(base.concat([{startLat:o.lat,startLng:o.lng,endLat:d.lat,endLng:d.lng,color:m==='air'?['#e6b45e','#ffffff']:['#64d9b0','#ff5a4f'],route:true}]));
+    globe.pointOfView({lat:(o.lat+d.lat)/2,lng:(o.lng+d.lng)/2+10,altitude:1.9},1400);const c=globe.controls();if(c)c.autoRotate=false}
+   if(atlasMap&&window.L){routeLayers.forEach(l=>atlasMap.removeLayer(l));routeLayers=[];(window.__vtgCorridors||[]).forEach(l=>{if(atlasMap.hasLayer(l))atlasMap.removeLayer(l)});
+    /* the sea route is drawn through the Cape of Good Hope waypoint so it follows water; air is the direct arc */
+    const via=m==='sea'?[{lat:1.2,lng:103.8},{lat:-34.4,lng:18.5},{lat:4.4,lng:3.2}]:[];const stops=[o].concat(via,[d]);let pts=[];
+    for(let i=0;i<stops.length-1;i++)pts=pts.concat(gcPoints(stops[i],stops[i+1],40));
+    const line=L.polyline(pts,{color:m==='air'?'#c88a18':'#d3423e',weight:3.4,opacity:.95,dashArray:m==='air'?'2 8':null}).addTo(atlasMap);
+    const mk=(h,c)=>L.circleMarker([h.lat,h.lng],{radius:8,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).bindTooltip(h.name,{permanent:true,direction:'top',offset:[0,-8]}).addTo(atlasMap);
+    routeLayers=[line,mk(o,'#1f8a5b'),mk(d,'#c83232')];atlasMap.fitBounds(line.getBounds(),{padding:[40,40],maxZoom:5});
+    const first=pts;let km=0;for(let i=0;i<pts.length-1;i++)km+=gcKm({lat:pts[i][0],lng:pts[i][1]},{lat:pts[i+1][0],lng:pts[i+1][1]});return km}
+   return null};
+  const fmt=n=>Math.round(n).toLocaleString('en-US');
+  const show=()=>{
+   const o=hubs.find(h=>h.id===originSel.value),d=hubs.find(h=>h.id===destSel.value);if(!o||!d)return;
+   const m=mode();let km=draw(o,d);
+   if(km==null){km=gcKm(o,d)*(m==='sea'?1.5:1.05)}
+   if(m==='air'){km=gcKm(o,d)*1.05}
+   const time=m==='air'?'about '+Math.round(km/800+1.5)+' hours in flight, plus 1–3 days handling':'about '+Math.round(km/622)+'–'+Math.round(km/622+8)+' days at sea, plus port time';
+   $('rpFrom').textContent=o.name+', '+o.city;$('rpTo').textContent=d.name+', '+d.city;$('rpDist').textContent=fmt(km)+' km ('+fmt(km/1.852)+' nm)';$('rpTime').textContent=time;$('rpResult').hidden=false};
+  refill();modeSel.addEventListener('change',()=>{refill();$('rpResult').hidden=true});
+  $('rpForm').addEventListener('submit',e=>{e.preventDefault();show()});
+  window.VTGRoutePlanner={show,refill};
+ })();
  const initializeAtlasMap=()=>{
   const mapNode=document.getElementById('locationMap');
   if(!mapNode)return false;
@@ -244,7 +308,7 @@ function init(){
   const origin=hubs.find(h=>h.id==='ng-tin');
   if(origin){
    const destinations=hubs.filter(h=>h.id!==origin.id&&(/China|Korea/i.test(h.country||'')));
-   destinations.forEach(h=>L.polyline([[origin.lat,origin.lng],[h.lat,h.lng]],{color:'#d3423e',weight:2.2,opacity:.8,dashArray:'7 8',interactive:false}).addTo(map));
+   window.__vtgCorridors=destinations.map(h=>L.polyline([[origin.lat,origin.lng],[h.lat,h.lng]],{color:'#d3423e',weight:2.2,opacity:.8,dashArray:'7 8',interactive:false}).addTo(map));
   }
   const legend=L.control({position:'bottomleft'});
   legend.onAdd=()=>{
