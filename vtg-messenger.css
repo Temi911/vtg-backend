@@ -148,3 +148,5 @@ html[data-skin][data-theme="dark"] .vtgm{box-shadow:none}
 .vtgm-message-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .vtgm-row.is-self .vtgm-message-avatar{margin:0 0 3px 6px}
 .vtgm-head .vtgm-avatar{overflow:hidden}.vtgm-head .vtgm-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+
+.vtgm-ai{display:inline-block;margin:0 0 4px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.02em;background:rgba(82,184,223,.16);color:#2a8fb5}

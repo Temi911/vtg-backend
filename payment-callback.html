@@ -21,7 +21,7 @@
 if(!ref){msg.textContent='The payment reference is missing. Please contact VTG support.';return}
 try{const auth=await window.VTG_AUTH_READY;const {data:s}=await auth.client.auth.getSession();if(!s.session){msg.textContent='Please sign back into VTG to verify this payment.';return}
 for(let i=0;i<4;i++){const {data,error}=await auth.client.functions.invoke('vtg-payments/verify',{body:{reference:ref}});if(error||data?.error){msg.textContent=(data&&data.error)||'We could not verify the payment yet. If you were charged, contact VTG support with reference '+ref+'.';return}
-if(data.paid){msg.innerHTML='<b>Payment verified successfully.</b><br>Your order has been updated. Reference: '+ref.replace(/[<>&"']/g,'');return}
+if(data.paid){try{const {data:pr}=await auth.client.from('profiles').select('role').eq('id',s.session.user.id).maybeSingle();if(pr&&pr.role==='supplier'){go.href='/supplier-dashboard.html#sellerpro';}}catch(_){ }msg.innerHTML='<b>Payment verified successfully.</b><br>Your payment has been recorded. Reference: '+ref.replace(/[<>&"']/g,'');return}
 msg.textContent='Waiting for the bank to confirm the payment…';await new Promise(r=>setTimeout(r,3000))}
 msg.textContent='The payment is not confirmed yet. Please refresh this page in a moment; you are not charged twice.'}catch(e){msg.textContent='We could not verify the payment right now. Please refresh this page.'}})();</script>
 </body>

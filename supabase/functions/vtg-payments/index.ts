@@ -43,7 +43,7 @@ const koboToNgn = (v: unknown) => {
 };
 const confirm = async (admin: any, p: any, reference: string, paidAt?: string) => {
   const { data, error } = await admin.rpc("vtg_confirm_payment", {
-    p_payment_id: p.id, p_provider_reference: reference, p_amount_ngn: Number(p.amount_ngn), p_paid_at: paidAt || new Date().toISOString(),
+    p_payment_id: p.id, p_reference: reference, p_amount_ngn: Number(p.amount_ngn), p_paid_at: paidAt || new Date().toISOString(),
   });
   if (error || data !== true) throw new Error("Verified payment could not be reconciled to the VTG ledger");
 };
@@ -92,7 +92,9 @@ Deno.serve(async (req: Request) => {
   if (who.error || !who.data.user) return json({ error: "Invalid session" }, 401);
   const user = who.data.user;
   const { data: profile } = await admin.from("profiles").select("role,is_active,email,account_environment").eq("id", user.id).maybeSingle();
-  if (profile?.role !== "buyer" || profile?.is_active !== true || profile?.account_environment !== "trade") {
+  const planRequest = String((await req.clone().json().catch(() => ({}))).plan || "") === "pro";
+  if (!["buyer", "supplier"].includes(String(profile?.role)) || profile?.is_active !== true || profile?.account_environment !== "trade"
+      || (profile?.role === "supplier" && !planRequest && path === "/initialize")) {
     return json({ error: "An active buyer trade account is required" }, 403);
   }
   if (path === "/mine") {
@@ -125,7 +127,23 @@ Deno.serve(async (req: Request) => {
   const paymentId = String(body.paymentId || "").trim();
   let payment: any = null;
 
-  if (paymentId) {
+  if (String(body.plan || "") === "pro") {
+    // Seller Pro subscription: price comes from vtg_seller_plans, never from the browser.
+    if (profile.role !== "supplier") return json({ error: "Seller Pro is for supplier accounts" }, 403);
+    const { data: plan } = await admin.from("vtg_seller_plans").select("monthly_price_usd").eq("plan_key", "pro").maybeSingle();
+    const rate = Number(env("VTG_ORDER_NGN_PER_USD"));
+    if (!plan || !(Number(plan.monthly_price_usd) > 0) || !Number.isFinite(rate) || rate <= 0) return json({ error: "Seller Pro pricing is not configured yet" }, 503);
+    const months = Math.min(12, Math.max(1, Math.floor(Number(body.months) || 1)));
+    const { data: pend } = await admin.from("vtg_payments").select("*").eq("buyer_id", user.id).eq("purpose", "subscription").eq("status", "pending").eq("months", months).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (pend?.checkout_url) return json({ paid: false, authorizationUrl: pend.checkout_url, reference: pend.provider_reference, amountNgn: pend.amount_ngn, currency: "NGN", reused: true });
+    const usd = Number(plan.monthly_price_usd) * months;
+    const ins = await admin.from("vtg_payments").insert({
+      buyer_id: user.id, purpose: "subscription", plan_key: "pro", months, description: "VTG Seller Pro, " + months + (months === 1 ? " month" : " months"),
+      amount_ngn: Number((usd * rate).toFixed(2)), currency: "NGN", source_currency: "USD", source_amount: Number(usd.toFixed(2)), exchange_rate: rate, status: "pending", created_by: user.id,
+    }).select("*").single();
+    if (ins.error || !ins.data) return json({ error: "Could not create the subscription invoice" }, 409);
+    payment = ins.data;
+  } else if (paymentId) {
     const { data } = await admin.from("vtg_payments").select("*").eq("id", paymentId).eq("buyer_id", user.id).maybeSingle();
     if (!data) return json({ error: "Invoice not found for this buyer" }, 404);
     payment = data;

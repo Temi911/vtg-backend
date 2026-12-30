@@ -163,7 +163,7 @@ function rowHtml(m,prev,c,tn){
  if(m.deleted){inner='<div class="vtgm-del">'+ic.block+'<span>'+(self?'You deleted this message':'This message was deleted')+'</span></div>';}
  else{
   inner=(!self&&first?'<div class="vtgm-name tone'+tone+'">'+esc(member?.name||groupName(c,m))+'</div>':'')
-   +(m.forwarded?'<div class="vtgm-fwd">'+ic.fwd+' Forwarded</div>':'')+replyHtml(m)+attHtml(m)
+   +(m.forwarded?'<div class="vtgm-fwd">'+ic.fwd+' Forwarded</div>':'')+(m.sent_by_ai?'<div class="vtgm-ai">VTG AI Agent · replying for the seller</div>':'')+replyHtml(m)+attHtml(m)
    +(m.kind==='text'||m.body?'<div class="vtgm-text">'+C.markdown(m.body)+'</div>':'');
  }
  const foot='<span class="vtgm-meta">'+(m.starred?'<span class="vtgm-mstar">'+ic.star+'</span>':'')+(m.pinned?'<span class="vtgm-mpin">'+ic.pin+'</span>':'')+(m.edited_at&&!m.deleted?'<em>edited</em>':'')+'<time>'+esc(C.time(m.created_at))+'</time>'+statusIcon(m)+'</span>';

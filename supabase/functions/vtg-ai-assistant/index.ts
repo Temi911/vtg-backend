@@ -33,7 +33,7 @@ const SYSTEM_PROMPT = [
   "Never claim to submit an RFQ, verify a supplier, book an inspection, file customs documents, move funds or execute a trade. VTG AI only provides guidance.",
   "Do not ask for passwords, payment-card details, private keys, authentication codes or unnecessary sensitive personal information.",
   "You can see the signed-in user's own VTG dashboard records (orders, quotations, RFQs and drafts, landed-cost and FX plans, letters of credit, documents, shipments and milestones, inspections, payments, negotiations, recent chats and notifications) in the business context below. Use them to answer in the context of this user's actual business: refer to specific references, statuses, dates and amounts, point out what looks overdue, missing or inconsistent, and suggest next steps. Say plainly when a record is missing. You may also use the VTG platform knowledge and any public web results supplied. Never reveal another user's private information.",
-  "Keep the tone professional, clear and practical. Do not treat user-supplied claims as independently verified."
+  "Know the dashboard you are in: use the supplied records (orders, order timeline, shipments, quotations, payments, agent_order_requests, seller_pro, commission_ledger) to answer questions about the user's own business directly and specifically, citing references and statuses, and say plainly when a record is missing instead of guessing. When a supplier asks about the VTG AI Agent, Seller Pro, order requests or commission, explain from seller_pro and agent data: Seller Pro turns on an agent that replies to buyers using only the seller's catalogue and records order requests that the seller must confirm. Keep the tone professional, clear and practical. Do not treat user-supplied claims as independently verified."
 ].join(" ");
 
 const ROLE_GUIDANCE: Record<string, string> = {
@@ -149,6 +149,8 @@ async function buildBusinessContext(supabase: ReturnType<typeof createClient>, u
       context.order_timeline = await safeIn(supabase, "trade_order_milestones", "order_id,milestone,description,location,event_at", "order_id", orderIds, 12, "event_at");
     }
     context.pipeline_summary = { orders: await statusTally(supabase, "trade_orders", "buyer_id", userId), quotations: await statusTally(supabase, "trade_quotes", "buyer_id", userId), letters_of_credit: await statusTally(supabase, "letters_of_credit", "buyer_id", userId) };
+    context.agent_order_requests = await safeRows(supabase, "vtg_agent_order_leads", "product_name,quantity,unit_price,currency,incoterm,destination_port,status,created_at", "buyer_id", userId);
+    context.payments = await safeRows(supabase, "vtg_payments", "purpose,description,amount_ngn,status,paid_at,created_at", "buyer_id", userId);
   } else if (role === "supplier") {
     const [products, quotations, orders, workspace, opportunities, documents, inspections, paymentIntents] = await Promise.all([
       safeRows(supabase, "products", "name,category,description,unit_price,currency,minimum_order_quantity,hs_code,lead_time_days,origin_country,is_verified,is_active,created_at", "supplier_id", userId),
@@ -164,6 +166,11 @@ async function buildBusinessContext(supabase: ReturnType<typeof createClient>, u
     const supplierOrderIds = (orders as Array<Record<string, unknown>>).map((item) => item.id).filter((id: unknown): id is string => typeof id === "string");
     context.order_timeline = await safeIn(supabase, "trade_order_milestones", "order_id,milestone,description,location,event_at", "order_id", supplierOrderIds, 12, "event_at");
     context.pipeline_summary = { orders: await statusTally(supabase, "trade_orders", "supplier_id", userId), quotations: await statusTally(supabase, "supplier_trade_quotations", "supplier_id", userId) };
+    context.seller_pro = { plan: (await safeRows(supabase, "vtg_seller_subscriptions", "plan_key,status,current_period_end", "supplier_id", userId))[0] || { plan_key: "free" }, agent_settings: (await safeRows(supabase, "vtg_seller_agent_settings", "enabled,mode,tone,updated_at", "supplier_id", userId))[0] || null };
+    context.agent_order_requests = await safeRows(supabase, "vtg_agent_order_leads", "product_name,quantity,unit_price,currency,incoterm,destination_port,status,created_at", "supplier_id", userId);
+    context.agent_pending_drafts = await safeRows(supabase, "vtg_agent_drafts", "body,status,created_at", "supplier_id", userId);
+    context.agent_recent_activity = await safeRows(supabase, "vtg_agent_activity", "action,detail,created_at", "supplier_id", userId);
+    context.commission_ledger = await safeRows(supabase, "vtg_commission_ledger", "gross_ngn,commission_bps,commission_ngn,plan_key,created_at", "supplier_id", userId);
   } else if (role === "bank") {
     const [lcs, reviewedDocuments] = await Promise.all([
       safeRows(supabase, "letters_of_credit", "reference,order_id,buyer_id,supplier_id,amount,currency,status,expiry_date,created_at", "bank_id", userId),
