@@ -57,9 +57,10 @@
     if(nav){
      let group=nav.querySelector('[data-group="account"]')?.parentElement;
      if(!group){group=document.createElement('div');group.className='vtg-account-nav-group';nav.appendChild(group);}
-     const toggle=group.querySelector('[data-group="account"]');
+     let toggle=group.querySelector('[data-group="account"]');
      if(toggle){const label=toggle.querySelector('span:not([aria-hidden="true"]):not(.chev)')||toggle.querySelector('span:nth-child(2)');if(label)label.textContent='Account Management';}
      else group.innerHTML='<button type="button" class="groupBtn vtg-account-group-toggle" data-group="account" aria-expanded="false"><span aria-hidden="true">⚙</span><span>Account Management</span><span class="chev" aria-hidden="true">⌄</span></button><div class="items closed" data-items="account"></div>';
+     toggle=group.querySelector('[data-group="account"]');
      let items=group.querySelector('[data-items="account"]');
      if(!items){items=document.createElement('div');items.className='items closed';items.dataset.items='account';group.appendChild(items);}
      if(toggle&&!toggle.dataset.vtgAccountToggleReady){toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));items.classList.toggle('closed',!open);});toggle.dataset.vtgAccountToggleReady='true';}
