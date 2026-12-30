@@ -238,7 +238,7 @@ function addToLeaflet(L,map,opts){
   if(opts.types&&!opts.types.includes(p.t))return;
   const m=L.circleMarker([p.lat,p.lon],{renderer,radius:p.t==='A'?2.2:2.4,color:'#fff',weight:.6,fillColor:p.t==='A'?'#FFB81C':'#1558D6',fillOpacity:.92});
   m.bindTooltip(esc(p.n)+' · '+(p.t==='A'?'airport':'seaport')+(p.c?' · '+esc(p.c):''),{direction:'top'});
-  m.on('click',()=>zoomOpen(p,{map}));m.addTo(group);
+  m.on('click',()=>{window.__vtgMarkerClick=Date.now();zoomOpen(p,{map,globe:opts.globe});});m.addTo(group);
  });
  group.addTo(map);return group;
 }

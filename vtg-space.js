@@ -19,7 +19,9 @@
   };
   var CDN_LIB='https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js';
 
-  function theme(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark'}
+  var forced=null,attached=[];
+  function siteTheme(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark'}
+  function theme(){return forced||siteTheme()}
 
   var libPromise=null;
   function loadGlobe(){
@@ -141,10 +143,16 @@
     decorate(node);
     function go(){apply(globe,node)}
     go();
-    document.addEventListener('vtg:themechange',go);
-    new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    attached.push(go);
+    /* a change of the site theme always wins over a manual globe choice */
+    function site(){forced=null;go()}
+    document.addEventListener('vtg:themechange',site);
+    new MutationObserver(site).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     return go;
   }
+  /* Manual day / night switch for the globe: setMode('light'|'dark'), setMode(null) follows the site again. */
+  function setMode(m){forced=(m==='light'||m==='dark')?m:null;attached.forEach(function(f){try{f()}catch(e){}});return theme()}
+  function mode(){return theme()}
 
-  window.VTGSpace={assets:A,loadGlobe:loadGlobe,decorate:decorate,apply:apply,attach:attach};
+  window.VTGSpace={assets:A,loadGlobe:loadGlobe,decorate:decorate,apply:apply,attach:attach,setMode:setMode,mode:mode};
 })();

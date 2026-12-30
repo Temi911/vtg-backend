@@ -155,8 +155,8 @@ async function init(){
  /* No simulated ship animation: only provider-reported AIS coordinates create vessel markers. */
  list.querySelectorAll('[data-route]').forEach(b=>b.addEventListener('click',()=>focus(+b.dataset.route)));
 const loadShared=(src,flag)=>window[flag]?Promise.resolve():new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=()=>window[flag]?res():rej(Error(flag));t.onerror=()=>rej(Error(flag));document.head.appendChild(t)});
- const loadSpace=()=>loadShared('/vtg-space.js?v=20261118-space-1','VTGSpace');
- const loadMapCore=()=>loadShared('/vtg-map-core.js?v=20261208-map-2','VTGMap');
+ const loadSpace=()=>loadShared('/vtg-space.js?v=20261230-focus-1','VTGSpace');
+ const loadMapCore=()=>loadShared('/vtg-map-core.js?v=20261230-focus-1','VTGMap');
  const initShipmentGlobe=()=>{
   const node=panel.querySelector('#vtgShipmentGlobe');
   const loadGlobe=()=>loadSpace().then(()=>window.VTGSpace.loadGlobe());
