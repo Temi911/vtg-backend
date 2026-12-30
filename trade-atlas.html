@@ -300,6 +300,17 @@ function init(){
   $('rpAll').addEventListener('change',()=>{if(current)show()});
   $('rpForm').addEventListener('submit',e=>{e.preventDefault();show()});
   window.VTGRoutePlanner={show,refill};
+  /* Opened from an order: /trade-atlas.html?o=<origin port>&d=<destination port>&p=<progress %> */
+  (function(){const q=new URLSearchParams(location.search),o=q.get('o'),d=q.get('d');if(!o||!d)return;
+   const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\b(port|terminal|international|container|airport|apapa|island)\b/g,' ').replace(/\s+/g,' ').trim();
+   const find=(txt,country)=>{const t=norm(txt);if(!t)return null;return hubs.find(h=>h.country===country&&isSea(h)&&(norm(h.name).includes(t)||norm(h.city).includes(t)||t.includes(norm(h.city).split(' ')[0])||t.includes(norm(h.name).split(' ')[0])))||null};
+   const oh=find(o,'China'),dh=find(d,'Nigeria')||hubs.find(h=>h.id==='ng-tin'&&/lagos|apapa|tin can|nigeria/.test(String(d).toLowerCase()));
+   const note=document.createElement('p');note.className='mapNote';
+   if(!oh||!dh){note.textContent='This shipment’s route ('+o+' → '+d+') could not be matched to a China → Nigeria sea route in the Atlas yet.';$('rpForm').insertAdjacentElement('afterend',note);return}
+   modeSel.value='sea';refill();originSel.value=oh.id;destSel.value=dh.id;
+   const prog=Math.max(0,Math.min(100,Number(q.get('p'))));if(Number.isFinite(prog)&&q.has('p'))window.VTGRoutePlanner.progress=prog/100;
+   const go=()=>{show();if(window.VTGRoutePlanner.progress!=null){const r=current;if(r){stopShip();const [la,ln]=at(r,window.VTGRoutePlanner.progress);if(globe&&globe.htmlElementsData)globe.htmlElementsData(globe.htmlElementsData().filter(x=>x.pin).concat([{lat:la,lng:ln,ship:'🚢'}]));if(shipMarker)shipMarker.setLatLng([la,ln]);$('hudMeta').textContent=Math.round(window.VTGRoutePlanner.progress*100)+'% of the route as last recorded by your shipment record · '+$('hudMeta').textContent}}};
+   setTimeout(go,1800);setTimeout(go,4200)})();
  })();
  const initializeAtlasMap=()=>{
   const mapNode=document.getElementById('locationMap');
