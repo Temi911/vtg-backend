@@ -1,17 +1,18 @@
 /* VTG shared map core — used by the Trade Atlas, the dashboard shipment maps and the workspace Atlas drawer.
  *
- * No API keys are ever needed:
+ * No API keys are ever needed, and no outside map service is contacted by default:
  *  - Leaflet is served from this site (/vendor/leaflet), with the public CDNs only as a backup.
- *  - Street tiles come from key-free public providers, tried in order:
+ *  - The base map is VTG's own vector world map (Natural Earth, public domain, served from /vendor):
+ *    countries, borders, ocean and country names, in light and dark, always available.
+ *  - Optional street detail (opts.tiles / the "Street detail" switch) loads key-free public tiles:
  *      OpenStreetMap  ->  CARTO (OpenStreetMap data)  ->  OpenStreetMap DE
- *  - A built-in vector world map (Natural Earth, public domain) is always drawn underneath, so the map
- *    shows continents, borders and every VTG marker even when a network blocks all tile services.
  */
 (function(){
   'use strict';
   if(window.VTGMap)return;
   var BASE='/vendor/leaflet/';
-  var GEO='/vendor/world-110m.geojson?v=1';
+  var GEO='/vendor/world-50m.geojson?v=1';
+  var GEO_LITE='/vendor/world-110m.geojson?v=1';
   var PROVIDERS=[
     {name:'OpenStreetMap',url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',opt:{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}},
     {name:'CARTO',url:'https://{s}.basemaps.cartocdn.com/{style}/{z}/{x}/{y}{r}.png',opt:{subdomains:'abcd',maxZoom:20,attribution:'&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}},
@@ -52,15 +53,50 @@
 
   var geoPromise=null;
   function loadWorld(){
-    if(!geoPromise)geoPromise=fetch(GEO).then(function(r){if(!r.ok)throw Error('world');return r.json()}).catch(function(){geoPromise=null;return null});
+    function get(u){return fetch(u).then(function(r){if(!r.ok)throw Error('world');return r.json()})}
+    if(!geoPromise)geoPromise=get(GEO).catch(function(){return get(GEO_LITE)}).then(function(g){prep(g);return g}).catch(function(){geoPromise=null;return null});
     return geoPromise;
+  }
+  /* ---- country lookup (point in polygon) + label points, computed once ---- */
+  var WORLD=null;
+  function ringHas(ring,x,y){var inside=false;for(var i=0,j=ring.length-1;i<ring.length;j=i++){var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside}return inside}
+  function polyHas(poly,x,y){if(!ringHas(poly[0],x,y))return false;for(var k=1;k<poly.length;k++)if(ringHas(poly[k],x,y))return false;return true}
+  function prep(g){
+    if(!g||g._prep)return;g._prep=true;
+    g.features.forEach(function(f){
+      var polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+      var best=null,bestA=-1;
+      polys.forEach(function(p){
+        var minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+        p[0].forEach(function(c){if(c[0]<minx)minx=c[0];if(c[0]>maxx)maxx=c[0];if(c[1]<miny)miny=c[1];if(c[1]>maxy)maxy=c[1]});
+        var a=(maxx-minx)*(maxy-miny);
+        p._b=[minx,miny,maxx,maxy];
+        if(a>bestA){bestA=a;best=p}
+      });
+      f._polys=polys;f._area=bestA;
+      var b=best._b;f._label=[(b[1]+b[3])/2,(b[0]+b[2])/2];f._bounds=b;
+    });
+    WORLD=g;
+  }
+  function countryAt(lat,lng){
+    if(!WORLD)return null;
+    var x=((lng+180)%360+360)%360-180,y=lat;
+    for(var i=0;i<WORLD.features.length;i++){
+      var f=WORLD.features[i];
+      for(var k=0;k<f._polys.length;k++){
+        var p=f._polys[k],b=p._b;
+        if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;
+        if(polyHas(p,x,y))return {name:f.properties.n,bounds:b,area:f._area};
+      }
+    }
+    return null;
   }
 
   /* Adds the vector world + tile chain to a Leaflet map. Returns {setTheme,status}. */
   function basemap(L,map,opts){
     opts=opts||{};
     var node=map.getContainer();
-    var state={tilesOk:false,idx:0,failed:0,layer:null,land:null,timer:null};
+    var state={tilesOk:false,idx:0,failed:0,layer:null,land:null,timer:null,streets:!!opts.tiles,labels:null};
     function paint(){
       var c=COLORS[theme()];
       node.style.background=c.ocean;
@@ -72,7 +108,28 @@
       if(!g)return;
       state.land=L.geoJSON(g,{pane:'vtgLand',interactive:false,style:{fillColor:COLORS[theme()].land,color:COLORS[theme()].line,weight:.7,fillOpacity:1}}).addTo(map);
       paint();
+      addLabels(g);
     });
+    function labelCss(){var d=theme()==='light';return d?'color:#34505f;text-shadow:0 0 3px #f4f0e4,0 0 3px #f4f0e4':'color:#a9c4d3;text-shadow:0 0 3px #0c2030,0 0 3px #0c2030'}
+    function addLabels(g){
+      if(!map.getPane('vtgLabels')){map.createPane('vtgLabels');var lp=map.getPane('vtgLabels');lp.style.zIndex=195;lp.style.pointerEvents='none'}
+      var layer=L.layerGroup().addTo(map);state.labels=layer;
+      var items=g.features.filter(function(f){return f._area>1.2}).map(function(f){
+        var big=f._area>180?0:f._area>40?1:f._area>10?2:3;
+        var m=L.marker(f._label,{pane:'vtgLabels',interactive:false,keyboard:false,icon:L.divIcon({className:'vtg-country-label',html:'<span>'+String(f.properties.n).replace(/[<>&]/g,'')+'</span>',iconSize:[0,0]})});
+        return {m:m,tier:big};
+      });
+      function refresh(){
+        var z=map.getZoom(),show=z>=6?3:z>=5?3:z>=4?2:z>=3?1:0;
+        items.forEach(function(it){var on=it.tier<=show&&(z>=3||it.tier===0);if(on&&!layer.hasLayer(it.m))layer.addLayer(it.m);if(!on&&layer.hasLayer(it.m))layer.removeLayer(it.m)});
+      }
+      if(!document.getElementById('vtgCountryLabelCss')){var st=document.createElement('style');st.id='vtgCountryLabelCss';st.textContent='.vtg-country-label span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 10.5px Manrope,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;opacity:.9;pointer-events:none}';document.head.appendChild(st)}
+      map.on('zoomend',refresh);refresh();state.labelCss=labelCss;
+      node.style.setProperty('--vtg-label','1');
+      var sty=document.getElementById('vtgCountryLabelTheme');if(!sty){sty=document.createElement('style');sty.id='vtgCountryLabelTheme';document.head.appendChild(sty)}
+      function theming(){sty.textContent='.vtg-country-label span{'+labelCss()+'}'}
+      theming();document.addEventListener('vtg:themechange',theming);new MutationObserver(theming).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    }
     // friendly status line (never mentions keys)
     var note=document.createElement('div');
     note.setAttribute('role','status');
@@ -85,7 +142,8 @@
       if(state.timer){clearTimeout(state.timer);state.timer=null}
       if(state.layer){map.removeLayer(state.layer);state.layer=null}
       if(i>=PROVIDERS.length){
-        say('Showing the built-in VTG world map. Street-map tiles are temporarily unavailable.');
+        say('Street detail is not reachable on this network. Showing the VTG world map.');
+        setTimeout(function(){say('')},4000);
         return;
       }
       state.idx=i;state.failed=0;state.tilesOk=false;
@@ -104,7 +162,12 @@
          Move on quickly if no genuine tile arrives; the local vector world remains underneath. */
       state.timer=setTimeout(function(){if(!state.tilesOk&&state.layer===layer)useProvider(i+1)},4500);
     }
-    useProvider(0);
+    function setStreets(on){
+      state.streets=!!on;
+      if(state.timer){clearTimeout(state.timer);state.timer=null}
+      if(on){useProvider(0)}else{if(state.layer){map.removeLayer(state.layer);state.layer=null}say('')}
+    }
+    if(state.streets)useProvider(0);
     // a provider that worked once but stops (rate limit): try the next one
     var recovery=0;
     map.on('zoomend moveend',function(){recovery=0});
@@ -115,8 +178,8 @@
     document.addEventListener('vtg:themechange',setTheme);
     new MutationObserver(setTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     paint();
-    return {setTheme:setTheme,status:say,state:state};
+    return {setTheme:setTheme,status:say,state:state,setStreets:setStreets};
   }
 
-  window.VTGMap={ensureLeaflet:ensureLeaflet,basemap:basemap,loadWorld:loadWorld,providers:PROVIDERS};
+  window.VTGMap={ensureLeaflet:ensureLeaflet,basemap:basemap,loadWorld:loadWorld,providers:PROVIDERS,countryAt:countryAt};
 })();
