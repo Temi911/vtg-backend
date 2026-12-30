@@ -27,3 +27,9 @@ test('buyer orders show a Paystack pay button and the callback page exists', () 
   const cb = read('payment-callback.html');
   assert.ok(cb.includes('vtg-payments/verify'));
 });
+
+test('buyer orders link a shipment to the Trade Atlas route view', () => {
+  assert.ok(read('vtg-buyer-orders-supabase.js').includes('/trade-atlas.html?o='));
+  const atlas = read('trade-atlas.html');
+  assert.ok(atlas.includes("q.get('o')") && atlas.includes('VTGRoutePlanner'));
+});

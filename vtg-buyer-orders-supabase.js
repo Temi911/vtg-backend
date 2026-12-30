@@ -37,7 +37,7 @@ async function load(){
     (sh.tracking_number?'<p style="margin:5px 0"><b>Tracking reference:</b> '+esc(sh.tracking_number)+'</p>':'')+(sh.container_number?'<p style="margin:5px 0"><b>Container:</b> '+esc(sh.container_number)+'</p>':'')+
     '<p style="margin:5px 0"><b>Route:</b> '+esc(sh.origin_port||'Origin not recorded')+' → '+esc(sh.destination_port||'Destination not recorded')+'</p>'+
     (sh.current_location?'<p style="margin:5px 0"><b>Last recorded location:</b> '+esc(sh.current_location)+'</p>':'')+(progress!==null?'<p style="margin:5px 0"><b>Recorded progress:</b> '+progress+'%</p>':'')+
-    (sh.estimated_arrival?'<p style="margin:5px 0"><b>Estimated arrival:</b> '+esc(date(sh.estimated_arrival,false))+' (estimate)</p>':'')+renderEvents(ev||[])+'</div>';
+    (sh.estimated_arrival?'<p style="margin:5px 0"><b>Estimated arrival:</b> '+esc(date(sh.estimated_arrival,false))+' (estimate)</p>':'')+(sh.origin_port&&sh.destination_port?'<p style="margin:8px 0 0"><a class="btn" href="/trade-atlas.html?o='+encodeURIComponent(sh.origin_port)+'&d='+encodeURIComponent(sh.destination_port)+(progress!==null?'&p='+progress:'')+'#routePlanner">View route on Trade Atlas</a></p>':'')+renderEvents(ev||[])+'</div>';
    }));
    const qty=Math.max(0,Number(o.quantity)||0),unit=Math.max(0,Number(o.unit_price)||0),total=(qty*unit).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
    const status=String(o.status||'pending').toLowerCase(),awaitingQuote=['draft','pending'].includes(status);
